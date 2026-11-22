@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Lab: Clothes &amp; Adjectives (BES / DSA)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Lexend (alta leggibilità per DSA) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Impostazioni tipografiche ad alta leggibilità BES/DSA */
+    body {
+      font-family: 'Lexend', Verdana, Arial, sans-serif;
+      background-color: #FAF8F5; /* Sfondo avorio caldo anti-affaticamento */
+      color: #1E293B;
+      letter-spacing: 0.015em;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Animazione 3D per le Flashcard */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.5rem;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Effetto pulse per parola selezionata nel gioco categorie */
+    @keyframes softBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .selected-chip {
+      animation: softBounce 1.2s infinite ease-in-out;
+      box-shadow: 0 0 0 4px #3B82F6, 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+    }
+
+    /* Effetto shake dolce per errore */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .shake-error {
+      animation: gentleShake 0.35s ease-in-out;
+    }
+
+    /* Coriandoli celebrativi */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 2.4s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER ACCESSIBILE -->
+  <header class="bg-white border-b-2 border-amber-200/80 shadow-sm sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl shadow-sm font-bold">
+          👕
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">
+            English Lab: Clothes &amp; Adjectives
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">
+            Schede visive e audio per 1ª Superiore • Google Classroom
+          </p>
+        </div>
+      </div>
+
+      <!-- Controlli Rapidi: Velocità Audio & Istruzioni Classroom -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="toggleSpeedBtn"
+          onclick="toggleSpeechRate()"
+          class="px-3 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition"
+          title="Cambia velocità della voce inglese"
+        >
+          <span id="speedIcon">🐢</span>
+          <span id="speedLabel">Voce: Normale</span>
+        </button>
+
+        <button
+          onclick="openClassroomModal()"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition"
+        >
+          <span>📚</span>
+          <span>Classroom</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- BARRA DI NAVIGAZIONE MODALITÀ (TABS) -->
+    <nav class="max-w-6xl mx-auto px-4 pb-3 pt-1">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="tablist">
+        <button
+          id="tab-flashcards"
+          onclick="switchMode('flashcards')"
+          class="tab-btn active px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 border-2 transition shadow-sm bg-indigo-600 text-white border-indigo-600"
+        >
+          <span>🗂️</span>
+          <span>1. Flashcard Interattive (Studia)</span>
+        </button>
+
+        <button
+          id="tab-sorting"
+          onclick="switchMode('sorting')"
+          class="tab-btn px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 border-2 transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300"
+        >
+          <span>🧩</span>
+          <span>2. Gioco delle Categorie (Abbina)</span>
+        </button>
+
+        <button
+          id="tab-quiz"
+          onclick="switchMode('quiz')"
+          class="tab-btn px-4 py-3 rounded-2xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 border-2 transition bg-white text-slate-700 border-slate-200 hover:border-indigo-300"
+        >
+          <span>🎯</span>
+          <span>3. Quiz Veloce (Immagine → Parola)</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 1: FLASHCARD INTERATTIVE                          -->
+    <!-- ========================================================= -->
+    <section id="section-flashcards" class="space-y-6">
+      <!-- Filtri Mazzo + Stato Progresso -->
+      <div class="bg-white p-4 sm:p-5 rounded-3xl border-2 border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-sm font-bold text-slate-600 mr-1">Scegli il mazzo:</span>
+          <button onclick="setDeckFilter('all')" data-deck="all" class="deck-filter-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-sm">
+            Tutti (43)
+          </button>
+          <button onclick="setDeckFilter('clothes')" data-deck="clothes" class="deck-filter-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            👕 Vestiti (24)
+          </button>
+          <button onclick="setDeckFilter('categories')" data-deck="categories" class="deck-filter-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            🏷️ Aggettivi &amp; Materiali (15)
+          </button>
+          <button onclick="setDeckFilter('opposites')" data-deck="opposites" class="deck-filter-btn px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            ↔️ Contrari (4)
+          </button>
+        </div>
+
+        <!-- Barra Progresso -->
+        <div class="flex items-center gap-3 bg-emerald-50 border border-emerald-200 px-4 py-2.5 rounded-2xl">
+          <span class="text-sm font-bold text-emerald-900">
+            Imparate: <span id="learnedCount">0</span> / <span id="totalDeckCount">43</span>
+          </span>
+          <button
+            onclick="resetProgress()"
+            class="text-xs font-bold underline text-emerald-700 hover:text-emerald-950 ml-1"
+            title="Azzera il conteggio"
+          >
+            Azzera
+          </button>
+        </div>
+      </div>
+
+      <!-- Istruzione rapida -->
+      <p class="text-center text-sm sm:text-base text-slate-600 font-medium">
+        👆 Tocca la carta per girarla e vedere la <strong>traduzione</strong>, la <strong>pronuncia scritta</strong> e un <strong>esempio</strong>.
+      </p>
+
+      <!-- Contenitore Carta Singola Interattiva -->
+      <div class="max-w-xl mx-auto">
+        <div class="flex items-center justify-between mb-3 px-2">
+          <span id="cardCounterBadge" class="text-sm font-bold text-slate-600 bg-white px-3 py-1 rounded-full border border-slate-200">
+            Carta 1 di 43
+          </span>
+          <span id="cardLearnedStatus" class="text-sm font-bold px-3 py-1 rounded-full hidden">
+            ✅ Già imparata!
+          </span>
+        </div>
+
+        <!-- CARD 3D -->
+        <div class="perspective-1000 w-full h-[430px] sm:h-[450px] cursor-pointer select-none" onclick="flipCurrentCard()">
+          <div id="flashcardInner" class="flip-card-inner shadow-lg rounded-3xl">
+            
+            <!-- FRONTE CARTA -->
+            <div id="flashcardFront" class="flip-card-front bg-white border-4 border-indigo-200 p-6 sm:p-8 flex flex-col items-center justify-between">
+              <div class="w-full flex items-center justify-between">
+                <span id="frontCategoryBadge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wide bg-indigo-100 text-indigo-800">
+                  SPRING • PRIMAVERA
+                </span>
+                <span class="text-xs font-bold text-slate-400">FRONTE ↻</span>
+              </div>
+
+              <!-- Illustrazione SVG -->
+              <div id="frontSvgContainer" class="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center my-2">
+                <!-- Inserita via JS -->
+              </div>
+
+              <!-- Parola Inglese + Bottone Audio -->
+              <div class="text-center w-full space-y-3">
+                <h2 id="frontEnglishWord" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                  Jacket
+                </h2>
+
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); speakCurrentWord();"
+                  class="mx-auto px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-md transition"
+                >
+                  <span class="text-xl">🔊</span>
+                  <span>Ascolta la parola</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- RETRO CARTA -->
+            <div id="flashcardBack" class="flip-card-back bg-amber-50 border-4 border-amber-300 p-6 sm:p-8 flex flex-col justify-between">
+              <div class="w-full flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-200 text-amber-900 uppercase">
+                  SIGNIFICATO E PRONUNCIA
+                </span>
+                <span class="text-xs font-bold text-amber-700">RETRO ↻</span>
+              </div>
+
+              <div class="text-center space-y-3 my-auto">
+                <div>
+                  <p class="text-xs font-bold uppercase text-slate-500">In Italiano</p>
+                  <h3 id="backItalianWord" class="text-3xl sm:text-4xl font-extrabold text-slate-900">
+                    Giacca
+                  </h3>
+                </div>
+
+                <!-- Pronuncia facilitata DSA -->
+                <div class="inline-block bg-white border-2 border-amber-300 px-4 py-2 rounded-2xl">
+                  <p class="text-xs font-bold text-amber-800 uppercase">Come si legge (pronuncia)</p>
+                  <p id="backPhonetic" class="text-lg sm:text-xl font-bold text-indigo-700">
+                    "già-ket"
+                  </p>
+                </div>
+
+                <!-- Frase di esempio -->
+                <div class="bg-white/90 border border-amber-200 rounded-2xl p-3.5 text-left space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <p id="backExampleEn" class="text-base sm:text-lg font-bold text-slate-900">
+                      "I wear a brown jacket."
+                    </p>
+                    <button
+                      type="button"
+                      onclick="event.stopPropagation(); speakCurrentExample();"
+                      class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm flex items-center gap-1 shadow-sm"
+                    >
+                      <span>🔊</span>
+                      <span>Frase</span>
+                    </button>
+                  </div>
+                  <p id="backExampleIt" class="text-sm text-slate-600 font-medium">
+                    Indosso una giacca marrone.
+                  </p>
+                </div>
+              </div>
+
+              <p class="text-center text-xs font-bold text-amber-800">
+                Tocca di nuovo la carta per tornare all'immagine
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- CONTROLLI NAVIGAZIONE E AUTOVALUTAZIONE -->
+        <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button
+            onclick="prevCard()"
+            class="px-4 py-3.5 rounded-2xl bg-white hover:bg-slate-100 border-2 border-slate-300 font-bold text-slate-800 text-base flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <span>⬅️</span>
+            <span>Indietro</span>
+          </button>
+
+          <button
+            onclick="markCardStatus(false)"
+            class="px-4 py-3.5 rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 font-bold text-amber-950 text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-sm transition"
+          >
+            <span>🔄</span>
+            <span>Da ripassare</span>
+          </button>
+
+          <button
+            onclick="markCardStatus(true)"
+            class="px-4 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 border-2 border-emerald-600 font-bold text-white text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-sm transition"
+          >
+            <span>✅</span>
+            <span>La so già!</span>
+          </button>
+
+          <button
+            onclick="nextCard()"
+            class="px-4 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 border-2 border-indigo-600 font-bold text-white text-base flex items-center justify-center gap-2 shadow-sm transition"
+          >
+            <span>Avanti</span>
+            <span>➡️</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 2: GIOCO DELLE CATEGORIE (ABBINA)                 -->
+    <!-- ========================================================= -->
+    <section id="section-sorting" class="hidden space-y-6">
+      <!-- Intestazione & Punteggio -->
+      <div class="bg-white p-5 rounded-3xl border-2 border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+            🧩 Metti ogni parola nella scatola giusta!
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            <strong>Come si gioca:</strong> Tocca una parola qui sotto per selezionarla (e ascoltarla), poi tocca la categoria colorata corretta (oppure trascinala).
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="bg-indigo-50 border-2 border-indigo-200 px-4 py-2 rounded-2xl text-center">
+            <span class="text-xs font-bold uppercase text-indigo-700 block">Completate</span>
+            <span id="sortingScore" class="text-xl font-extrabold text-indigo-950">0 / 16</span>
+          </div>
+          <button
+            onclick="initSortingGame()"
+            class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 font-bold text-slate-800 text-sm transition"
+          >
+            🔄 Ricomincia
+          </button>
+        </div>
+      </div>
+
+      <!-- Feedback Banner -->
+      <div id="sortingFeedback" class="hidden p-4 rounded-2xl text-center font-bold text-base sm:text-lg transition"></div>
+
+      <!-- Area Parole da Smistare -->
+      <div class="bg-white p-5 rounded-3xl border-2 border-dashed border-slate-300 shadow-sm">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+          Parole da sistemare (tocca per selezionare e ascoltare):
+        </p>
+        <div id="sortingWordPool" class="flex flex-wrap gap-3 min-h-[64px]">
+          <!-- Chip generati via JS -->
+        </div>
+      </div>
+
+      <!-- 4 CATEGORIE COLORATE COME NEL LIBRO -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        
+        <!-- 1. GIALLO: SIZE / LENGTH -->
+        <div
+          data-category="size"
+          onclick="handleZoneClick('size')"
+          ondragover="event.preventDefault()"
+          ondrop="handleZoneDrop(event, 'size')"
+          class="drop-zone cursor-pointer rounded-3xl border-4 border-amber-400 bg-amber-50/70 hover:bg-amber-100/70 p-5 transition flex flex-col justify-between min-h-[210px]"
+        >
+          <div class="flex items-center justify-between border-b-2 border-amber-300 pb-3 mb-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 bg-amber-200 px-2.5 py-1 rounded-lg">
+                Taglia e Lunghezza
+              </span>
+              <h3 class="text-xl font-extrabold text-amber-950 mt-1">SIZE / LENGTH</h3>
+            </div>
+            <!-- Icona Metro -->
+            <div class="w-12 h-12 rounded-2xl bg-amber-400/30 flex items-center justify-center text-2xl">
+              📏
+            </div>
+          </div>
+          <div id="zone-size" class="flex flex-wrap gap-2 min-h-[70px] content-start"></div>
+          <p class="text-xs font-bold text-amber-800 mt-3 text-right">Tocca qui per inserire →</p>
+        </div>
+
+        <!-- 2. BLU: SHAPE / CUT -->
+        <div
+          data-category="shape"
+          onclick="handleZoneClick('shape')"
+          ondragover="event.preventDefault()"
+          ondrop="handleZoneDrop(event, 'shape')"
+          class="drop-zone cursor-pointer rounded-3xl border-4 border-blue-500 bg-blue-50/70 hover:bg-blue-100/70 p-5 transition flex flex-col justify-between min-h-[210px]"
+        >
+          <div class="flex items-center justify-between border-b-2 border-blue-300 pb-3 mb-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-blue-800 bg-blue-200 px-2.5 py-1 rounded-lg">
+                Forma e Taglio
+              </span>
+              <h3 class="text-xl font-extrabold text-blue-950 mt-1">SHAPE / CUT</h3>
+            </div>
+            <!-- Icona Cartamodello -->
+            <div class="w-12 h-12 rounded-2xl bg-blue-400/30 flex items-center justify-center text-2xl">
+              ✂️
+            </div>
+          </div>
+          <div id="zone-shape" class="flex flex-wrap gap-2 min-h-[70px] content-start"></div>
+          <p class="text-xs font-bold text-blue-800 mt-3 text-right">Tocca qui per inserire →</p>
+        </div>
+
+        <!-- 3. ROSA: PATTERN -->
+        <div
+          data-category="pattern"
+          onclick="handleZoneClick('pattern')"
+          ondragover="event.preventDefault()"
+          ondrop="handleZoneDrop(event, 'pattern')"
+          class="drop-zone cursor-pointer rounded-3xl border-4 border-pink-500 bg-pink-50/70 hover:bg-pink-100/70 p-5 transition flex flex-col justify-between min-h-[210px]"
+        >
+          <div class="flex items-center justify-between border-b-2 border-pink-300 pb-3 mb-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-pink-800 bg-pink-200 px-2.5 py-1 rounded-lg">
+                Fantasia del tessuto
+              </span>
+              <h3 class="text-xl font-extrabold text-pink-950 mt-1">PATTERN</h3>
+            </div>
+            <!-- Icona Fantasia -->
+            <div class="w-12 h-12 rounded-2xl bg-pink-400/30 flex items-center justify-center text-2xl">
+              🌸
+            </div>
+          </div>
+          <div id="zone-pattern" class="flex flex-wrap gap-2 min-h-[70px] content-start"></div>
+          <p class="text-xs font-bold text-pink-800 mt-3 text-right">Tocca qui per inserire →</p>
+        </div>
+
+        <!-- 4. VERDE ACQUA: MATERIAL -->
+        <div
+          data-category="material"
+          onclick="handleZoneClick('material')"
+          ondragover="event.preventDefault()"
+          ondrop="handleZoneDrop(event, 'material')"
+          class="drop-zone cursor-pointer rounded-3xl border-4 border-teal-500 bg-teal-50/70 hover:bg-teal-100/70 p-5 transition flex flex-col justify-between min-h-[210px]"
+        >
+          <div class="flex items-center justify-between border-b-2 border-teal-300 pb-3 mb-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider text-teal-800 bg-teal-200 px-2.5 py-1 rounded-lg">
+                Materiale / Stoffa
+              </span>
+              <h3 class="text-xl font-extrabold text-teal-950 mt-1">MATERIAL</h3>
+            </div>
+            <!-- Icona Gomitolo -->
+            <div class="w-12 h-12 rounded-2xl bg-teal-400/30 flex items-center justify-center text-2xl">
+              🧶
+            </div>
+          </div>
+          <div id="zone-material" class="flex flex-wrap gap-2 min-h-[70px] content-start"></div>
+          <p class="text-xs font-bold text-teal-800 mt-3 text-right">Tocca qui per inserire →</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEZIONE 3: QUIZ VELOCE (IMMAGINE -> PAROLA)               -->
+    <!-- ========================================================= -->
+    <section id="section-quiz" class="hidden max-w-2xl mx-auto space-y-6">
+      <div class="bg-white p-6 sm:p-8 rounded-3xl border-2 border-slate-200 shadow-md space-y-6">
+        
+        <!-- Header Quiz -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span id="quizProgressText" class="text-sm font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+              Domanda 1 di 10
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 cursor-pointer bg-slate-100 px-3 py-1.5 rounded-xl">
+              <input type="checkbox" id="quizHintToggle" checked onchange="renderQuizQuestion()" class="w-4 h-4 accent-indigo-600 rounded" />
+              <span>Aiuto in Italiano</span>
+            </label>
+            <span class="text-sm font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-xl">
+              Punti: <span id="quizScoreText">0</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Domanda & Immagine -->
+        <div id="quizBody" class="text-center space-y-4">
+          <p class="text-base sm:text-lg font-bold text-slate-700">
+            Come si dice questo capo d'abbigliamento in inglese?
+          </p>
+
+          <div class="w-44 h-44 mx-auto bg-amber-50/60 border-2 border-amber-200 rounded-3xl flex items-center justify-center p-4 shadow-inner">
+            <div id="quizSvgContainer" class="w-36 h-36 flex items-center justify-center"></div>
+          </div>
+
+          <div id="quizItalianHintBox" class="inline-block bg-slate-100 px-4 py-1.5 rounded-full text-sm font-bold text-slate-700">
+            Suggerimento: <span id="quizItalianHintText" class="text-slate-900">Giacca</span>
+          </div>
+
+          <!-- 3 Opzioni Grandi -->
+          <div id="quizOptionsContainer" class="grid grid-cols-1 gap-3 pt-2">
+            <!-- Bottoni generati via JS -->
+          </div>
+
+          <!-- Feedback Risposta -->
+          <div id="quizFeedbackBox" class="hidden p-4 rounded-2xl font-bold text-base"></div>
+
+          <button
+            id="quizNextBtn"
+            onclick="nextQuizQuestion()"
+            class="hidden w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-lg shadow-md transition"
+          >
+            Prossima domanda ➡️
+          </button>
+        </div>
+
+        <!-- Schermata Finale Quiz -->
+        <div id="quizEndScreen" class="hidden text-center py-6 space-y-5">
+          <div class="text-6xl">🏆</div>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+            Ottimo lavoro! Hai completato il quiz!
+          </h3>
+          <p id="quizFinalSummary" class="text-lg font-bold text-indigo-800 bg-indigo-50 py-3 px-6 rounded-2xl inline-block">
+            Hai risposto correttamente a 9 su 10 domande!
+          </p>
+          <div>
+            <button
+              onclick="startQuiz()"
+              class="px-8 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg shadow-md transition"
+            >
+              🔄 Gioca ancora (nuove domande)
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-6xl w-full mx-auto px-4 py-6 text-center text-xs sm:text-sm text-slate-500">
+    Strumento didattico inclusivo (BES / DSA) • Sintesi vocale integrata e font ad alta leggibilità Lexend.
+  </footer>
+
+  <!-- MODALE ISTRUZIONI GOOGLE CLASSROOM -->
+  <div id="classroomModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-2 border-slate-200 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+          <span>📚</span>
+          <span>Come integrare in Google Classroom</span>
+        </h3>
+        <button onclick="closeClassroomModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+          ✕
+        </button>
+      </div>
+
+      <ol class="space-y-3 text-sm sm:text-base text-slate-700 list-decimal list-inside">
+        <li>
+          <strong>Salva questo file HTML</strong> sul tuo computer o sul tuo <strong>Google Drive</strong>.
+        </li>
+        <li>
+          Apri <strong>Google Classroom</strong> → vai su <strong>Lavori del corso</strong> → clicca su <strong>+ Crea</strong> → scegli <strong>Materiale</strong> (oppure <em>Compito</em>).
+        </li>
+        <li>
+          Allega il file da Google Drive (oppure inserisci il link se lo hai pubblicato online) e assegna l'attività anche solo al singolo studente BES tramite il menu <em>"Tutti gli studenti"</em>.
+        </li>
+        <li>
+          Su Chromebook, tablet o smartphone lo studente potrà aprire la scheda, ascoltare la pronuncia e giocare in autonomia senza bisogno di installare nulla.
+        </li>
+      </ol>
+
+      <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl text-xs sm:text-sm text-amber-950 font-medium">
+        💡 <strong>Consiglio per la verifica:</strong> puoi chiedere allo studente di fare uno screenshot della schermata finale del <em>Gioco delle Categorie</em> o del <em>Quiz Veloce</em> e consegnarlo su Classroom!
+      </div>
+
+      <div class="flex justify-end">
+        <button
+          onclick="closeClassroomModal()"
+          class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm sm:text-base"
+        >
+          Ho capito!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGICA APPLICAZIONE -->
+  <script>
+    // =========================================================================
+    // 1. LIBRERIA ILLUSTRAZIONI SVG PERSONALIZZATE (NITIDE E AD ALTO CONTRASTO)
+    // =========================================================================
+    const SVGS = {
+      jacket: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M35 22 L50 16 L70 16 L85 22 L104 45 L92 55 L82 42 L82 102 L38 102 L38 42 L28 55 L16 45 Z" fill="#B45309" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><path d="M50 16 L60 35 L70 16" fill="#FDE68A" stroke="#1E293B" stroke-width="3"/><line x1="60" y1="35" x2="60" y2="102" stroke="#1E293B" stroke-width="3.5"/><rect x="43" y="68" width="11" height="14" rx="2" fill="#92400E" stroke="#1E293B" stroke-width="2.5"/><rect x="66" y="68" width="11" height="14" rx="2" fill="#92400E" stroke="#1E293B" stroke-width="2.5"/></svg>`,
+      shirt: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M36 22 L48 16 L72 16 L84 22 L105 44 L92 56 L80 44 L80 102 L40 102 L40 44 L28 56 L15 44 Z" fill="#EFF6FF" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><path d="M48 16 L60 30 L72 16 L66 28 L60 22 L54 28 Z" fill="#DBEAFE" stroke="#1E293B" stroke-width="2.5"/><line x1="60" y1="24" x2="60" y2="102" stroke="#EF4444" stroke-width="2.5" stroke-dasharray="4 4"/><line x1="48" y1="32" x2="48" y2="100" stroke="#EF4444" stroke-width="2"/><line x1="72" y1="32" x2="72" y2="100" stroke="#EF4444" stroke-width="2"/></svg>`,
+      tights: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M42 16 L78 16 L82 45 L76 104 L65 104 L60 52 L55 104 L44 104 L38 45 Z" fill="#93C5FD" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><line x1="40" y1="28" x2="80" y2="28" stroke="#1E293B" stroke-width="3"/><line x1="41" y1="62" x2="58" y2="62" stroke="#1D4ED8" stroke-width="3"/><line x1="62" y1="62" x2="79" y2="62" stroke="#1D4ED8" stroke-width="3"/><line x1="42" y1="80" x2="57" y2="80" stroke="#1D4ED8" stroke-width="3"/><line x1="63" y1="80" x2="78" y2="80" stroke="#1D4ED8" stroke-width="3"/></svg>`,
+      blouse: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M38 22 L50 18 L70 18 L82 22 L102 42 L90 54 L80 44 L82 98 L38 98 L40 44 L30 54 L18 42 Z" fill="#FDBA74" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><circle cx="52" cy="48" r="4" fill="#FFF"/><circle cx="68" cy="62" r="4" fill="#FFF"/><circle cx="50" cy="78" r="4" fill="#FFF"/><circle cx="70" cy="84" r="4" fill="#FFF"/><path d="M50 18 Q60 32 70 18" fill="none" stroke="#1E293B" stroke-width="3"/></svg>`,
+      skirt: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M42 24 L78 24 L94 94 Q60 102 26 94 Z" fill="#60A5FA" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><rect x="42" y="20" width="36" height="8" rx="2" fill="#2563EB" stroke="#1E293B" stroke-width="3"/><line x1="52" y1="28" x2="46" y2="95" stroke="#1E293B" stroke-width="2"/><line x1="68" y1="28" x2="74" y2="95" stroke="#1E293B" stroke-width="2"/></svg>`,
+      heels: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M22 76 L42 76 L62 94 L98 94 Q102 86 90 82 L66 74 L46 50 L36 52 L36 94 L28 94 L28 76 Z" fill="#C084FC" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+      trousers: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M40 18 L80 18 L86 102 L66 102 L60 52 L54 102 L34 102 Z" fill="#65A30D" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><line x1="40" y1="26" x2="80" y2="26" stroke="#1E293B" stroke-width="2.5"/><line x1="60" y1="26" x2="60" y2="46" stroke="#1E293B" stroke-width="2.5"/></svg>`,
+      cap: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M26 70 C26 42 86 42 86 70 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5"/><path d="M84 68 L108 74 C106 82 82 80 68 74 Z" fill="#D97706" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><circle cx="56" cy="46" r="4" fill="#1E293B"/></svg>`,
+      shorts: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M36 28 L84 28 L90 78 L64 78 L60 56 L56 78 L30 78 Z" fill="#D97706" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><line x1="36" y1="36" x2="84" y2="36" stroke="#1E293B" stroke-width="2.5"/><rect x="72" y="48" width="10" height="14" rx="2" fill="#B45309" stroke="#1E293B" stroke-width="2"/></svg>`,
+      dress: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M44 20 L48 36 L72 36 L76 20 M44 20 L40 44 L78 44 L76 20 M40 44 L28 100 Q60 106 92 100 L78 44 Z" fill="#EF4444" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 34 Q60 44 74 34" fill="none" stroke="#1E293B" stroke-width="2.5"/></svg>`,
+      sandals: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M24 88 L40 88 L64 96 L96 96 L96 90 L64 88 L40 72 L24 72 Z" fill="#D97706" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><path d="M72 88 C72 76 84 76 84 90" fill="none" stroke="#EF4444" stroke-width="4"/><path d="M32 72 L32 88" stroke="#1E293B" stroke-width="4"/></svg>`,
+      flipflops: `<svg viewBox="0 0 120 120" class="w-full h-full"><ellipse cx="44" cy="60" rx="14" ry="38" fill="#FACC15" stroke="#1E293B" stroke-width="3.5"/><path d="M34 54 L44 38 L54 54" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/><ellipse cx="78" cy="60" rx="14" ry="38" fill="#FACC15" stroke="#1E293B" stroke-width="3.5"/><path d="M68 54 L78 38 L88 54" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/></svg>`,
+      croptop: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M42 24 L42 42 L78 42 L78 24 M38 42 L82 42 L85 74 L35 74 Z" fill="#38BDF8" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+      suit: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M34 22 L50 16 L70 16 L86 22 L102 48 L90 56 L80 42 L80 100 L40 100 L40 42 L30 56 L18 48 Z" fill="#1E3A8A" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><polygon points="50,16 60,52 70,16" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/><polygon points="58,24 62,24 63,44 60,48 57,44" fill="#DC2626"/></svg>`,
+      hoodie: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M44 24 C44 12 76 12 76 24 L98 46 L86 58 L78 46 L78 98 L42 98 L42 46 L34 58 L22 46 Z" fill="#FACC15" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><path d="M46 24 Q60 36 74 24" fill="#EAB308" stroke="#1E293B" stroke-width="2.5"/><path d="M48 74 L72 74 L75 92 L45 92 Z" fill="#EAB308" stroke="#1E293B" stroke-width="2.5"/></svg>`,
+      tie: `<svg viewBox="0 0 120 120" class="w-full h-full"><polygon points="52,18 68,18 65,30 55,30" fill="#7E22CE" stroke="#1E293B" stroke-width="3.5"/><polygon points="55,30 65,30 70,88 60,104 50,88" fill="#9333EA" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+      coat: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M36 20 L50 14 L70 14 L84 20 L102 48 L90 56 L82 44 L86 106 L34 106 L38 44 L30 56 L18 48 Z" fill="#84CC16" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><line x1="60" y1="30" x2="60" y2="106" stroke="#1E293B" stroke-width="3"/><circle cx="53" cy="54" r="3" fill="#1E293B"/><circle cx="53" cy="72" r="3" fill="#1E293B"/></svg>`,
+      hat: `<svg viewBox="0 0 120 120" class="w-full h-full"><ellipse cx="60" cy="76" rx="44" ry="12" fill="#FDA4AF" stroke="#1E293B" stroke-width="3.5"/><path d="M36 74 C36 42 84 42 84 74 Z" fill="#FB7185" stroke="#1E293B" stroke-width="3.5"/><rect x="36" y="64" width="48" height="8" fill="#E11D48" stroke="#1E293B" stroke-width="2.5"/></svg>`,
+      belt: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="16" y="50" width="88" height="20" rx="6" fill="#92400E" stroke="#1E293B" stroke-width="3.5"/><rect x="44" y="46" width="24" height="28" rx="4" fill="none" stroke="#FACC15" stroke-width="5"/><line x1="56" y1="60" x2="68" y2="60" stroke="#FACC15" stroke-width="4"/></svg>`,
+      sweater: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M36 22 L48 16 L72 16 L84 22 L104 46 L92 58 L80 44 L80 98 L40 98 L40 44 L28 58 L16 46 Z" fill="#F97316" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><path d="M40 50 L50 44 L60 50 L70 44 L80 50" fill="none" stroke="#2563EB" stroke-width="4"/><path d="M48 16 Q60 26 72 16" fill="none" stroke="#1E293B" stroke-width="3"/></svg>`,
+      scarf: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M34 32 Q60 44 86 32 L86 48 Q60 60 34 48 Z" fill="#10B981" stroke="#1E293B" stroke-width="3.5"/><path d="M64 46 L80 46 L84 96 L68 96 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3.5"/><line x1="70" y1="96" x2="70" y2="105" stroke="#1E293B" stroke-width="3"/><line x1="76" y1="96" x2="76" y2="105" stroke="#1E293B" stroke-width="3"/><line x1="82" y1="96" x2="82" y2="105" stroke="#1E293B" stroke-width="3"/></svg>`,
+      boots: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M38 24 L64 24 L64 74 L92 84 L92 98 L36 98 Z" fill="#78350F" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><rect x="36" y="92" width="56" height="6" fill="#1E293B"/></svg>`,
+      gloves: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M32 46 C32 30 56 30 56 46 L56 60 L64 54 C68 50 74 56 68 62 L56 76 L56 94 L32 94 Z" fill="#EF4444" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><rect x="32" y="84" width="24" height="10" fill="#B91C1C" stroke="#1E293B" stroke-width="2.5"/></svg>`,
+      socks: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M44 22 L68 22 L68 72 L88 86 C94 92 88 102 78 100 L44 86 Z" fill="#A855F7" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><rect x="44" y="22" width="24" height="10" fill="#E9D5FF" stroke="#1E293B" stroke-width="2.5"/></svg>`,
+      
+      // Icone Aggettivi & Categorie
+      sizeLarge: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="20" y="20" width="80" height="80" rx="14" fill="#FDE047" stroke="#1E293B" stroke-width="3.5"/><text x="60" y="72" text-anchor="middle" font-size="38" font-weight="900" fill="#1E293B">XL</text></svg>`,
+      sizeMedium: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="28" y="28" width="64" height="64" rx="12" fill="#FACC15" stroke="#1E293B" stroke-width="3.5"/><text x="60" y="70" text-anchor="middle" font-size="34" font-weight="900" fill="#1E293B">M</text></svg>`,
+      sizeSmall: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="36" y="36" width="48" height="48" rx="10" fill="#FEF08A" stroke="#1E293B" stroke-width="3.5"/><text x="60" y="69" text-anchor="middle" font-size="28" font-weight="900" fill="#1E293B">S</text></svg>`,
+      sizeShort: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="22" y="46" width="76" height="28" rx="8" fill="#FDE047" stroke="#1E293B" stroke-width="3.5"/><line x1="36" y1="46" x2="36" y2="58" stroke="#1E293B" stroke-width="3"/><line x1="52" y1="46" x2="52" y2="62" stroke="#1E293B" stroke-width="3"/><line x1="68" y1="46" x2="68" y2="58" stroke="#1E293B" stroke-width="3"/><line x1="84" y1="46" x2="84" y2="62" stroke="#1E293B" stroke-width="3"/></svg>`,
+      slimfit: `<svg viewBox="0 0 120 120" class="w-full h-full"><path d="M40 22 L80 22 L72 60 L78 98 L42 98 L48 60 Z" fill="#93C5FD" stroke="#1E293B" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 60 L42 60 M94 60 L78 60" stroke="#1D4ED8" stroke-width="4" stroke-linecap="round"/></svg>`,
+      floral: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="22" y="22" width="76" height="76" rx="16" fill="#FCE7F3" stroke="#1E293B" stroke-width="3.5"/><circle cx="60" cy="42" r="11" fill="#F43F5E"/><circle cx="77" cy="56" r="11" fill="#F43F5E"/><circle cx="70" cy="76" r="11" fill="#F43F5E"/><circle cx="50" cy="76" r="11" fill="#F43F5E"/><circle cx="43" cy="56" r="11" fill="#F43F5E"/><circle cx="60" cy="60" r="9" fill="#FACC15" stroke="#1E293B" stroke-width="2"/></svg>`,
+      striped: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="22" y="22" width="76" height="76" rx="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><line x1="25" y1="38" x2="95" y2="38" stroke="#EC4899" stroke-width="8"/><line x1="25" y1="60" x2="95" y2="60" stroke="#EC4899" stroke-width="8"/><line x1="25" y1="82" x2="95" y2="82" stroke="#EC4899" stroke-width="8"/></svg>`,
+      checked: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="22" y="22" width="76" height="76" rx="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/><rect x="24" y="24" width="36" height="36" fill="#F472B6"/><rect x="60" y="60" width="36" height="36" fill="#F472B6"/></svg>`,
+      plain: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="22" y="22" width="76" height="76" rx="16" fill="#38BDF8" stroke="#1E293B" stroke-width="3.5"/></svg>`,
+      materialYarn: `<svg viewBox="0 0 120 120" class="w-full h-full"><circle cx="60" cy="60" r="34" fill="#2DD4BF" stroke="#1E293B" stroke-width="3.5"/><path d="M36 46 Q60 60 84 46 M34 62 Q60 76 86 62 M40 78 Q60 88 80 78" fill="none" stroke="#1E293B" stroke-width="3"/><path d="M84 82 Q100 92 94 104" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      oppositesIcon: `<svg viewBox="0 0 120 120" class="w-full h-full"><rect x="18" y="24" width="84" height="72" rx="16" fill="#E0E7FF" stroke="#1E293B" stroke-width="3.5"/><path d="M34 48 L86 48 M74 38 L86 48 L74 58" fill="none" stroke="#4F46E5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M86 74 L34 74 M46 64 L34 74 L46 84" fill="none" stroke="#E11D48" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    };
+
+    // =========================================================================
+    // 2. DATABASE CONTENUTI DIDATTICI (DAI DUE ESERCIZI DEL LIBRO)
+    // =========================================================================
+    const FLASHCARDS_DATA = [
+      // --- VESTITI: SPRING (Primavera) ---
+      { id: 'c1', deck: 'clothes', badge: 'SPRING • PRIMAVERA', badgeColor: 'bg-emerald-100 text-emerald-800', en: 'Jacket', it: 'Giacca', phonetic: 'già-ket', exEn: 'I wear a brown jacket.', exIt: 'Indosso una giacca marrone.', svg: SVGS.jacket },
+      { id: 'c2', deck: 'clothes', badge: 'SPRING • PRIMAVERA', badgeColor: 'bg-emerald-100 text-emerald-800', en: 'Shirt', it: 'Camicia', phonetic: 'scert', exEn: 'He has a striped shirt.', exIt: 'Lui ha una camicia a righe.', svg: SVGS.shirt },
+      { id: 'c3', deck: 'clothes', badge: 'SPRING • PRIMAVERA', badgeColor: 'bg-emerald-100 text-emerald-800', en: 'Tights', it: 'Collant / Calzamaglia', phonetic: 'taits', exEn: 'She wears blue tights.', exIt: 'Lei indossa dei collant blu.', svg: SVGS.tights },
+      { id: 'c4', deck: 'clothes', badge: 'SPRING • PRIMAVERA', badgeColor: 'bg-emerald-100 text-emerald-800', en: 'Blouse', it: 'Camicetta', phonetic: 'blauz', exEn: 'A floral blouse.', exIt: 'Una camicetta a fiori.', svg: SVGS.blouse },
+      { id: 'c5', deck: 'clothes', badge: 'SPRING • PRIMAVERA', badgeColor: 'bg-emerald-100 text-emerald-800', en: 'Skirt', it: 'Gonna', phonetic: 'skert', exEn: 'A short blue skirt.', exIt: 'Una gonna corta blu.', svg: SVGS.skirt },
+      { id: 'c6', deck: 'clothes', badge: 'SPRING • PRIMAVERA', badgeColor: 'bg-emerald-100 text-emerald-800', en: 'High-heeled shoes', it: 'Scarpe con il tacco', phonetic: 'hai-hild sciuz', exEn: 'Purple high-heeled shoes.', exIt: 'Scarpe viola con il tacco.', svg: SVGS.heels },
+      { id: 'c7', deck: 'clothes', badge: 'SPRING • PRIMAVERA', badgeColor: 'bg-emerald-100 text-emerald-800', en: 'Trousers / Pants', it: 'Pantaloni', phonetic: 'tràu-zers / pents', exEn: 'Green trousers.', exIt: 'Pantaloni verdi.', svg: SVGS.trousers },
+
+      // --- VESTITI: SUMMER (Estate) ---
+      { id: 'c8', deck: 'clothes', badge: 'SUMMER • ESTATE', badgeColor: 'bg-amber-100 text-amber-900', en: 'Cap', it: 'Cappellino con visiera', phonetic: 'kep', exEn: 'An orange cap.', exIt: 'Un cappellino arancione.', svg: SVGS.cap },
+      { id: 'c9', deck: 'clothes', badge: 'SUMMER • ESTATE', badgeColor: 'bg-amber-100 text-amber-900', en: 'Shorts', it: 'Pantaloncini corti', phonetic: 'sciorts', exEn: 'Beige shorts.', exIt: 'Pantaloncini beige.', svg: SVGS.shorts },
+      { id: 'c10', deck: 'clothes', badge: 'SUMMER • ESTATE', badgeColor: 'bg-amber-100 text-amber-900', en: 'Dress', it: 'Vestito (da donna)', phonetic: 'dres', exEn: 'A red summer dress.', exIt: 'Un vestito estivo rosso.', svg: SVGS.dress },
+      { id: 'c11', deck: 'clothes', badge: 'SUMMER • ESTATE', badgeColor: 'bg-amber-100 text-amber-900', en: 'Sandals', it: 'Sandali', phonetic: 'sèn-dals', exEn: 'Summer sandals.', exIt: 'Sandali estivi.', svg: SVGS.sandals },
+      { id: 'c12', deck: 'clothes', badge: 'SUMMER • ESTATE', badgeColor: 'bg-amber-100 text-amber-900', en: 'Flip-flops', it: 'Infradito', phonetic: 'flip-flops', exEn: 'Yellow flip-flops.', exIt: 'Infradito gialle.', svg: SVGS.flipflops },
+      { id: 'c13', deck: 'clothes', badge: 'SUMMER • ESTATE', badgeColor: 'bg-amber-100 text-amber-900', en: 'Crop top', it: 'Top corto', phonetic: 'krop top', exEn: 'A light blue crop top.', exIt: 'Un top corto azzurro.', svg: SVGS.croptop },
+
+      // --- VESTITI: AUTUMN (Autunno) ---
+      { id: 'c14', deck: 'clothes', badge: 'AUTUMN • AUTUNNO', badgeColor: 'bg-orange-100 text-orange-900', en: 'Suit', it: 'Completo / Abito elegante', phonetic: 'siut', exEn: 'A dark blue suit.', exIt: 'Un completo blu scuro.', svg: SVGS.suit },
+      { id: 'c15', deck: 'clothes', badge: 'AUTUMN • AUTUNNO', badgeColor: 'bg-orange-100 text-orange-900', en: 'Sweatshirt / Hoodie', it: 'Felpa / Felpa con cappuccio', phonetic: 'suèt-scert / hù-di', exEn: 'A yellow hoodie.', exIt: 'Una felpa gialla con cappuccio.', svg: SVGS.hoodie },
+      { id: 'c16', deck: 'clothes', badge: 'AUTUMN • AUTUNNO', badgeColor: 'bg-orange-100 text-orange-900', en: 'Tie', it: 'Cravatta', phonetic: 'tai', exEn: 'A purple tie.', exIt: 'Una cravatta viola.', svg: SVGS.tie },
+      { id: 'c17', deck: 'clothes', badge: 'AUTUMN • AUTUNNO', badgeColor: 'bg-orange-100 text-orange-900', en: 'Coat / Raincoat', it: 'Cappotto / Impermeabile', phonetic: 'kout / rèin-kout', exEn: 'A green coat.', exIt: 'Un cappotto verde.', svg: SVGS.coat },
+      { id: 'c18', deck: 'clothes', badge: 'AUTUMN • AUTUNNO', badgeColor: 'bg-orange-100 text-orange-900', en: 'Hat', it: 'Cappello (a tesa larga)', phonetic: 'het', exEn: 'A pink hat.', exIt: 'Un cappello rosa.', svg: SVGS.hat },
+      { id: 'c19', deck: 'clothes', badge: 'AUTUMN • AUTUNNO', badgeColor: 'bg-orange-100 text-orange-900', en: 'Belt', it: 'Cintura', phonetic: 'belt', exEn: 'A brown belt.', exIt: 'Una cintura marrone.', svg: SVGS.belt },
+
+      // --- VESTITI: WINTER (Inverno) ---
+      { id: 'c20', deck: 'clothes', badge: 'WINTER • INVERNO', badgeColor: 'bg-sky-100 text-sky-900', en: 'Sweater / Jumper', it: 'Maglione', phonetic: 'suè-ter / giàm-per', exEn: 'A warm orange sweater.', exIt: 'Un caldo maglione arancione.', svg: SVGS.sweater },
+      { id: 'c21', deck: 'clothes', badge: 'WINTER • INVERNO', badgeColor: 'bg-sky-100 text-sky-900', en: 'Scarf', it: 'Sciarpa', phonetic: 'skarf', exEn: 'A long scarf.', exIt: 'Una sciarpa lunga.', svg: SVGS.scarf },
+      { id: 'c22', deck: 'clothes', badge: 'WINTER • INVERNO', badgeColor: 'bg-sky-100 text-sky-900', en: 'Boots / Rubber boots', it: 'Stivali / Stivali di gomma', phonetic: 'buts', exEn: 'Brown boots.', exIt: 'Stivali marroni.', svg: SVGS.boots },
+      { id: 'c23', deck: 'clothes', badge: 'WINTER • INVERNO', badgeColor: 'bg-sky-100 text-sky-900', en: 'Gloves', it: 'Guanti', phonetic: 'glavs', exEn: 'Red winter gloves.', exIt: 'Guanti invernali rossi.', svg: SVGS.gloves },
+      { id: 'c24', deck: 'clothes', badge: 'WINTER • INVERNO', badgeColor: 'bg-sky-100 text-sky-900', en: 'Socks', it: 'Calzini', phonetic: 'soks', exEn: 'Purple socks.', exIt: 'Calzini viola.', svg: SVGS.socks },
+
+      // --- CATEGORIE: SIZE / LENGTH (Giallo) ---
+      { id: 'a1', deck: 'categories', badge: 'SIZE / LENGTH • TAGLIA', badgeColor: 'bg-amber-200 text-amber-950', en: 'Large', it: 'Grande / Largo', phonetic: 'larg', exEn: 'I need a large T-shirt.', exIt: 'Ho bisogno di una maglietta grande.', svg: SVGS.sizeLarge },
+      { id: 'a2', deck: 'categories', badge: 'SIZE / LENGTH • TAGLIA', badgeColor: 'bg-amber-200 text-amber-950', en: 'Medium', it: 'Medio (taglia M)', phonetic: 'mì-dium', exEn: 'This sweater is medium size.', exIt: 'Questo maglione è taglia media.', svg: SVGS.sizeMedium },
+      { id: 'a3', deck: 'categories', badge: 'SIZE / LENGTH • TAGLIA', badgeColor: 'bg-amber-200 text-amber-950', en: 'Small', it: 'Piccolo (taglia S)', phonetic: 'smol', exEn: 'A small jacket.', exIt: 'Una giacca piccola.', svg: SVGS.sizeSmall },
+      { id: 'a4', deck: 'categories', badge: 'SIZE / LENGTH • LUNGHEZZA', badgeColor: 'bg-amber-200 text-amber-950', en: 'Short', it: 'Corto', phonetic: 'sciort', exEn: 'She wears a short skirt.', exIt: 'Lei indossa una gonna corta.', svg: SVGS.sizeShort },
+
+      // --- CATEGORIE: SHAPE / CUT (Blu) ---
+      { id: 'a5', deck: 'categories', badge: 'SHAPE / CUT • TAGLIO', badgeColor: 'bg-blue-200 text-blue-950', en: 'Slim-fit', it: 'Aderente / Avvitato', phonetic: 'slim-fit', exEn: 'Slim-fit jeans.', exIt: 'Jeans aderenti.', svg: SVGS.slimfit },
+
+      // --- CATEGORIE: PATTERN (Rosa) ---
+      { id: 'a6', deck: 'categories', badge: 'PATTERN • FANTASIA', badgeColor: 'bg-pink-200 text-pink-950', en: 'Floral', it: 'A fiori', phonetic: 'flò-ral', exEn: 'A floral summer dress.', exIt: 'Un vestito estivo a fiori.', svg: SVGS.floral },
+      { id: 'a7', deck: 'categories', badge: 'PATTERN • FANTASIA', badgeColor: 'bg-pink-200 text-pink-950', en: 'Striped', it: 'A righe', phonetic: 'straipt', exEn: 'A striped shirt.', exIt: 'Una camicia a righe.', svg: SVGS.striped },
+      { id: 'a8', deck: 'categories', badge: 'PATTERN • FANTASIA', badgeColor: 'bg-pink-200 text-pink-950', en: 'Checked', it: 'A quadri / A scacchi', phonetic: 'cekt', exEn: 'A checked skirt.', exIt: 'Una gonna a quadri.', svg: SVGS.checked },
+      { id: 'a9', deck: 'categories', badge: 'PATTERN • FANTASIA', badgeColor: 'bg-pink-200 text-pink-950', en: 'Plain', it: 'Tinta unita', phonetic: 'plein', exEn: 'A plain blue T-shirt.', exIt: 'Una maglietta blu a tinta unita.', svg: SVGS.plain },
+
+      // --- CATEGORIE: MATERIAL (Verde acqua) ---
+      { id: 'a10', deck: 'categories', badge: 'MATERIAL • MATERIALE', badgeColor: 'bg-teal-200 text-teal-950', en: 'Linen', it: 'Lino', phonetic: 'lì-nen', exEn: 'A white linen shirt.', exIt: 'Una camicia bianca di lino.', svg: SVGS.materialYarn },
+      { id: 'a11', deck: 'categories', badge: 'MATERIAL • MATERIALE', badgeColor: 'bg-teal-200 text-teal-950', en: 'Velvet', it: 'Velluto', phonetic: 'vèl-vet', exEn: 'A red velvet jacket.', exIt: 'Una giacca di velluto rosso.', svg: SVGS.materialYarn },
+      { id: 'a12', deck: 'categories', badge: 'MATERIAL • MATERIALE', badgeColor: 'bg-teal-200 text-teal-950', en: 'Wool / Woollen', it: 'Lana / Di lana', phonetic: 'uul / uù-len', exEn: 'A warm woollen scarf.', exIt: 'Una calda sciarpa di lana.', svg: SVGS.materialYarn },
+      { id: 'a13', deck: 'categories', badge: 'MATERIAL • MATERIALE', badgeColor: 'bg-teal-200 text-teal-950', en: 'Silk', it: 'Seta', phonetic: 'silk', exEn: 'A soft silk tie.', exIt: 'Una morbida cravatta di seta.', svg: SVGS.materialYarn },
+      { id: 'a14', deck: 'categories', badge: 'MATERIAL • MATERIALE', badgeColor: 'bg-teal-200 text-teal-950', en: 'Denim', it: 'Jeans (tessuto)', phonetic: 'dè-nim', exEn: 'A blue denim jacket.', exIt: 'Una giacca di jeans blu.', svg: SVGS.materialYarn },
+      { id: 'a15', deck: 'categories', badge: 'MATERIAL • MATERIALE', badgeColor: 'bg-teal-200 text-teal-950', en: 'Cotton', it: 'Cotone', phonetic: 'kò-ton', exEn: 'Cotton socks.', exIt: 'Calzini di cotone.', svg: SVGS.materialYarn },
+
+      // --- CONTRARI (OPPOSITES) ---
+      { id: 'o1', deck: 'opposites', badge: 'OPPOSITES • CONTRARI', badgeColor: 'bg-indigo-100 text-indigo-900', en: 'Baggy / Loose ↔ Tight / Snug', it: 'Largo / Comodo ↔ Stretto / Aderente', phonetic: 'bè-ghi / lus ↔ tait / snag', exEn: 'Baggy trousers vs tight trousers.', exIt: 'Pantaloni larghi contro pantaloni stretti.', svg: SVGS.oppositesIcon },
+      { id: 'o2', deck: 'opposites', badge: 'OPPOSITES • CONTRARI', badgeColor: 'bg-indigo-100 text-indigo-900', en: 'Long-sleeved ↔ Sleeveless', it: 'A maniche lunghe ↔ Senza maniche', phonetic: 'long-slivd ↔ slìv-les', exEn: 'A sleeveless top.', exIt: 'Un top senza maniche.', svg: SVGS.oppositesIcon },
+      { id: 'o3', deck: 'opposites', badge: 'OPPOSITES • CONTRARI', badgeColor: 'bg-indigo-100 text-indigo-900', en: 'Old-fashioned ↔ Trendy', it: 'Fuori moda ↔ Alla moda', phonetic: 'old-fè-scend ↔ trèn-di', exEn: 'Trendy shoes.', exIt: 'Scarpe alla moda.', svg: SVGS.oppositesIcon },
+      { id: 'o4', deck: 'opposites', badge: 'OPPOSITES • CONTRARI', badgeColor: 'bg-indigo-100 text-indigo-900', en: 'Casual ↔ Smart / Formal', it: 'Informale / Sportivo ↔ Elegante', phonetic: 'kè-giual ↔ smart / fòr-mal', exEn: 'A smart suit for a party.', exIt: 'Un abito elegante per una festa.', svg: SVGS.oppositesIcon }
+    ];
+
+    // Parole per il Gioco delle Categorie (esattamente le 15 dell'esercizio 1 + baggy/loose)
+    const SORTING_ITEMS = [
+      { id: 's1', word: 'large', it: 'grande', cat: 'size' },
+      { id: 's2', word: 'medium', it: 'medio', cat: 'size' },
+      { id: 's3', word: 'small', it: 'piccolo', cat: 'size' },
+      { id: 's4', word: 'short', it: 'corto', cat: 'size' },
+      { id: 's5', word: 'slim-fit', it: 'aderente', cat: 'shape' },
+      { id: 's6', word: 'baggy / loose', it: 'largo / comodo', cat: 'shape' },
+      { id: 's7', word: 'floral', it: 'a fiori', cat: 'pattern' },
+      { id: 's8', word: 'striped', it: 'a righe', cat: 'pattern' },
+      { id: 's9', word: 'checked', it: 'a quadri', cat: 'pattern' },
+      { id: 's10', word: 'plain', it: 'tinta unita', cat: 'pattern' },
+      { id: 's11', word: 'linen', it: 'lino', cat: 'material' },
+      { id: 's12', word: 'velvet', it: 'velluto', cat: 'material' },
+      { id: 's13', word: 'woollen', it: 'di lana', cat: 'material' },
+      { id: 's14', word: 'silk', it: 'seta', cat: 'material' },
+      { id: 's15', word: 'denim', it: 'jeans', cat: 'material' },
+      { id: 's16', word: 'cotton', it: 'cotone', cat: 'material' }
+    ];
+
+    // =========================================================================
+    // 3. SINTESI VOCALE INGLESE (WEB SPEECH API) CON VELOCITÀ REGOLABILE
+    // =========================================================================
+    let speechRate = 0.92; // Leggermente più chiara della velocità standard
+    let isSlowMode = false;
+
+    function toggleSpeechRate() {
+      isSlowMode = !isSlowMode;
+      speechRate = isSlowMode ? 0.62 : 0.92;
+      document.getElementById('speedLabel').textContent = isSlowMode ? 'Voce: Lenta' : 'Voce: Normale';
+      document.getElementById('speedIcon').textContent = isSlowMode ? '🐌' : '🔊';
+      speakEnglish('Hello!');
+    }
+
+    function speakEnglish(text) {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        // Pulisce simboli come ↔ per la lettura
+        const cleanText = text.replace(/↔/g, ' versus ').replace(/\//g, ' or ');
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = 'en-GB';
+        utterance.rate = speechRate;
+        utterance.pitch = 1.0;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.warn('Sintesi vocale non disponibile:', err);
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGAZIONE TRA LE 3 MODALITÀ DI GIOCO
+    // =========================================================================
+    function switchMode(mode) {
+      const modes = ['flashcards', 'sorting', 'quiz'];
+      modes.forEach(m => {
+        const sec = document.getElementById(`section-${m}`);
+        const btn = document.getElementById(`tab-${m}`);
+        if (m === mode) {
+          sec.classList.remove('hidden');
+          btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+          btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+          btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+        }
+      });
+
+      if (mode === 'sorting' && document.getElementById('sortingWordPool').children.length === 0 && sortingCompletedCount === 0) {
+        initSortingGame();
+      }
+      if (mode === 'quiz' && quizQuestions.length === 0) {
+        startQuiz();
+      }
+    }
+
+    // =========================================================================
+    // 5. LOGICA MODALITÀ 1: FLASHCARD INTERATTIVE
+    // =========================================================================
+    let currentDeck = 'all';
+    let filteredCards = [...FLASHCARDS_DATA];
+    let currentCardIndex = 0;
+    let isFlipped = false;
+    let learnedIds = new Set(JSON.parse(localStorage.getItem('bes_clothes_learned') || '[]'));
+
+    function setDeckFilter(deck) {
+      currentDeck = deck;
+      filteredCards = deck === 'all'
+        ? [...FLASHCARDS_DATA]
+        : FLASHCARDS_DATA.filter(c => c.deck === deck);
+      currentCardIndex = 0;
+      isFlipped = false;
+
+      // Aggiorna stile bottoni filtro
+      document.querySelectorAll('.deck-filter-btn').forEach(btn => {
+        if (btn.dataset.deck === deck) {
+          btn.classList.remove('bg-slate-100', 'text-slate-700');
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+        } else {
+          btn.classList.add('bg-slate-100', 'text-slate-700');
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+        }
+      });
+
+      renderCurrentCard();
+    }
+
+    function renderCurrentCard() {
+      const card = filteredCards[currentCardIndex];
+      if (!card) return;
+
+      const inner = document.getElementById('flashcardInner');
+      inner.classList.remove('is-flipped');
+      isFlipped = false;
+
+      // Contatori
+      document.getElementById('cardCounterBadge').textContent = `Carta ${currentCardIndex + 1} di ${filteredCards.length}`;
+      document.getElementById('totalDeckCount').textContent = filteredCards.length;
+      const learnedInDeck = filteredCards.filter(c => learnedIds.has(c.id)).length;
+      document.getElementById('learnedCount').textContent = learnedInDeck;
+
+      // Badge imparata
+      const statusEl = document.getElementById('cardLearnedStatus');
+      if (learnedIds.has(card.id)) {
+        statusEl.classList.remove('hidden');
+        statusEl.className = 'text-sm font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        statusEl.textContent = '✅ Già imparata!';
+      } else {
+        statusEl.classList.add('hidden');
+      }
+
+      // Fronte
+      const badge = document.getElementById('frontCategoryBadge');
+      badge.textContent = card.badge;
+      badge.className = `px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wide ${card.badgeColor}`;
+
+      document.getElementById('frontSvgContainer').innerHTML = card.svg;
+      document.getElementById('frontEnglishWord').textContent = card.en;
+
+      // Retro
+      document.getElementById('backItalianWord').textContent = card.it;
+      document.getElementById('backPhonetic').textContent = `"${card.phonetic}"`;
+      document.getElementById('backExampleEn').textContent = `"${card.exEn}"`;
+      document.getElementById('backExampleIt').textContent = card.exIt;
+    }
+
+    function flipCurrentCard() {
+      isFlipped = !isFlipped;
+      const inner = document.getElementById('flashcardInner');
+      if (isFlipped) {
+        inner.classList.add('is-flipped');
+      } else {
+        inner.classList.remove('is-flipped');
+      }
+    }
+
+    function speakCurrentWord() {
+      const card = filteredCards[currentCardIndex];
+      if (card) speakEnglish(card.en);
+    }
+
+    function speakCurrentExample() {
+      const card = filteredCards[currentCardIndex];
+      if (card) speakEnglish(card.exEn);
+    }
+
+    function nextCard() {
+      currentCardIndex = (currentCardIndex + 1) % filteredCards.length;
+      renderCurrentCard();
+    }
+
+    function prevCard() {
+      currentCardIndex = (currentCardIndex - 1 + filteredCards.length) % filteredCards.length;
+      renderCurrentCard();
+    }
+
+    function markCardStatus(learned) {
+      const card = filteredCards[currentCardIndex];
+      if (!card) return;
+      if (learned) {
+        learnedIds.add(card.id);
+      } else {
+        learnedIds.delete(card.id);
+      }
+      localStorage.setItem('bes_clothes_learned', JSON.stringify([...learnedIds]));
+      nextCard();
+    }
+
+    function resetProgress() {
+      learnedIds.clear();
+      localStorage.removeItem('bes_clothes_learned');
+      renderCurrentCard();
+    }
+
+    // =========================================================================
+    // 6. LOGICA MODALITÀ 2: GIOCO DELLE CATEGORIE (ABBINA)
+    // =========================================================================
+    let selectedSortItemId = null;
+    let sortingCompletedCount = 0;
+
+    function initSortingGame() {
+      selectedSortItemId = null;
+      sortingCompletedCount = 0;
+      document.getElementById('sortingScore').textContent = `0 / ${SORTING_ITEMS.length}`;
+      document.getElementById('sortingFeedback').classList.add('hidden');
+
+      // Svuota zone
+      ['size', 'shape', 'pattern', 'material'].forEach(cat => {
+        document.getElementById(`zone-${cat}`).innerHTML = '';
+      });
+
+      // Mescola parole
+      const shuffled = [...SORTING_ITEMS].sort(() => Math.random() - 0.5);
+      const pool = document.getElementById('sortingWordPool');
+      pool.innerHTML = '';
+
+      shuffled.forEach(item => {
+        const chip = document.createElement('button');
+        chip.id = `chip-${item.id}`;
+        chip.draggable = true;
+        chip.className = 'px-4 py-3 rounded-2xl bg-slate-100 hover:bg-indigo-50 border-2 border-slate-300 font-bold text-slate-900 text-base sm:text-lg flex items-center gap-2 shadow-xs transition cursor-pointer';
+        chip.innerHTML = `<span>🔊</span><span>${item.word}</span>`;
+
+        chip.onclick = () => selectSortingChip(item);
+        chip.ondragstart = (e) => {
+          selectSortingChip(item, false);
+          e.dataTransfer.setData('text/plain', item.id);
+        };
+
+        pool.appendChild(chip);
+      });
+    }
+
+    function selectSortingChip(item, speak = true) {
+      // Rimuovi selezione precedente
+      document.querySelectorAll('#sortingWordPool button').forEach(b => {
+        b.classList.remove('selected-chip', 'bg-indigo-600', 'text-white', 'border-indigo-700');
+        b.classList.add('bg-slate-100', 'text-slate-900', 'border-slate-300');
+      });
+
+      selectedSortItemId = item.id;
+      const activeChip = document.getElementById(`chip-${item.id}`);
+      if (activeChip) {
+        activeChip.classList.remove('bg-slate-100', 'text-slate-900', 'border-slate-300');
+        activeChip.classList.add('selected-chip', 'bg-indigo-600', 'text-white', 'border-indigo-700');
+      }
+
+      if (speak) speakEnglish(item.word);
+    }
+
+    function handleZoneDrop(event, targetCategory) {
+      event.preventDefault();
+      const draggedId = event.dataTransfer.getData('text/plain');
+      if (draggedId) selectedSortItemId = draggedId;
+      handleZoneClick(targetCategory);
+    }
+
+    function handleZoneClick(targetCategory) {
+      const feedbackEl = document.getElementById('sortingFeedback');
+
+      if (!selectedSortItemId) {
+        feedbackEl.className = 'p-3.5 rounded-2xl text-center font-bold text-sm sm:text-base bg-amber-100 text-amber-950 border border-amber-300';
+        feedbackEl.textContent = '👆 Prima tocca una parola nel riquadro in alto per selezionarla!';
+        feedbackEl.classList.remove('hidden');
+        return;
+      }
+
+      const item = SORTING_ITEMS.find(i => i.id === selectedSortItemId);
+      if (!item) return;
+
+      if (item.cat === targetCategory) {
+        // CORRETTO!
+        const chip = document.getElementById(`chip-${item.id}`);
+        if (chip) chip.remove();
+
+        const placedBadge = document.createElement('span');
+        placedBadge.className = 'px-3 py-1.5 rounded-xl bg-white border-2 border-slate-300 font-bold text-slate-900 text-sm shadow-2xs flex items-center gap-1.5';
+        placedBadge.innerHTML = `<span>✅</span><span>${item.word}</span><span class="text-xs text-slate-500">(${item.it})</span>`;
+        placedBadge.onclick = (e) => {
+          e.stopPropagation();
+          speakEnglish(item.word);
+        };
+        document.getElementById(`zone-${targetCategory}`).appendChild(placedBadge);
+
+        selectedSortItemId = null;
+        sortingCompletedCount++;
+        document.getElementById('sortingScore').textContent = `${sortingCompletedCount} / ${SORTING_ITEMS.length}`;
+
+        feedbackEl.className = 'p-3.5 rounded-2xl text-center font-bold text-base bg-emerald-100 text-emerald-950 border border-emerald-300';
+        feedbackEl.textContent = `🎉 Esatto! "${item.word}" (${item.it}) va proprio lì!`;
+        feedbackEl.classList.remove('hidden');
+
+        if (sortingCompletedCount === SORTING_ITEMS.length) {
+          feedbackEl.textContent = '🏆 BRAVISSIMO! Hai sistemato tutte e 16 le parole correttamente!';
+          launchConfetti();
+        }
+      } else {
+        // ERRORE GENTILE
+        const zoneEl = document.querySelector(`[data-category="${targetCategory}"]`);
+        zoneEl.classList.add('shake-error');
+        setTimeout(() => zoneEl.classList.remove('shake-error'), 400);
+
+        feedbackEl.className = 'p-3.5 rounded-2xl text-center font-bold text-base bg-rose-100 text-rose-950 border border-rose-300';
+        feedbackEl.textContent = `🤔 Quasi! "${item.word}" significa "${item.it}". Riprova in un'altra scatola!`;
+        feedbackEl.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 7. LOGICA MODALITÀ 3: QUIZ VELOCE (IMMAGINE -> PAROLA)
+    // =========================================================================
+    let quizQuestions = [];
+    let currentQuizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function startQuiz() {
+      const clothesPool = FLASHCARDS_DATA.filter(c => c.deck === 'clothes');
+      const shuffled = [...clothesPool].sort(() => Math.random() - 0.5).slice(0, 10);
+
+      quizQuestions = shuffled.map(correctItem => {
+        const distractors = clothesPool
+          .filter(c => c.id !== correctItem.id)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 2);
+        const options = [correctItem, ...distractors].sort(() => Math.random() - 0.5);
+        return { correct: correctItem, options };
+      });
+
+      currentQuizIdx = 0;
+      quizScore = 0;
+      document.getElementById('quizScoreText').textContent = '0';
+      document.getElementById('quizBody').classList.remove('hidden');
+      document.getElementById('quizEndScreen').classList.add('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = quizQuestions[currentQuizIdx];
+      if (!q) return;
+      quizAnswered = false;
+
+      document.getElementById('quizProgressText').textContent = `Domanda ${currentQuizIdx + 1} di ${quizQuestions.length}`;
+      document.getElementById('quizSvgContainer').innerHTML = q.correct.svg;
+
+      const showHint = document.getElementById('quizHintToggle').checked;
+      const hintBox = document.getElementById('quizItalianHintBox');
+      if (showHint) {
+        hintBox.classList.remove('hidden');
+        document.getElementById('quizItalianHintText').textContent = q.correct.it;
+      } else {
+        hintBox.classList.add('hidden');
+      }
+
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      document.getElementById('quizNextBtn').classList.add('hidden');
+
+      const optsContainer = document.getElementById('quizOptionsContainer');
+      optsContainer.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const row = document.createElement('div');
+        row.className = 'flex items-stretch gap-2';
+
+        const choiceBtn = document.createElement('button');
+        choiceBtn.className = 'quiz-opt-btn flex-1 py-4 px-5 rounded-2xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-300 font-extrabold text-lg sm:text-xl text-slate-900 text-left transition shadow-2xs';
+        choiceBtn.textContent = opt.en;
+        choiceBtn.dataset.id = opt.id;
+        choiceBtn.onclick = () => checkQuizAnswer(opt);
+
+        const audioBtn = document.createElement('button');
+        audioBtn.type = 'button';
+        audioBtn.className = 'px-4 rounded-2xl bg-indigo-100 hover:bg-indigo-200 border-2 border-indigo-200 text-indigo-900 font-bold text-xl transition';
+        audioBtn.title = 'Ascolta opzione';
+        audioBtn.textContent = '🔊';
+        audioBtn.onclick = () => speakEnglish(opt.en);
+
+        row.appendChild(choiceBtn);
+        row.appendChild(audioBtn);
+        optsContainer.appendChild(row);
+      });
+    }
+
+    function checkQuizAnswer(selectedOpt) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const q = quizQuestions[currentQuizIdx];
+      const isCorrect = selectedOpt.id === q.correct.id;
+      speakEnglish(q.correct.en);
+
+      document.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.id === q.correct.id) {
+          btn.classList.remove('bg-slate-50', 'border-slate-300');
+          btn.classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-950');
+          btn.textContent = `✅ ${q.correct.en}`;
+        } else if (btn.dataset.id === selectedOpt.id && !isCorrect) {
+          btn.classList.remove('bg-slate-50', 'border-slate-300');
+          btn.classList.add('bg-rose-100', 'border-rose-500', 'text-rose-950');
+          btn.textContent = `❌ ${selectedOpt.en}`;
+        }
+      });
+
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        quizScore++;
+        document.getElementById('quizScoreText').textContent = quizScore;
+        fb.className = 'p-4 rounded-2xl font-bold text-base bg-emerald-100 text-emerald-950 border border-emerald-300';
+        fb.textContent = `🎉 Perfetto! "${q.correct.en}" si pronuncia "${q.correct.phonetic}" (${q.correct.it}).`;
+      } else {
+        fb.className = 'p-4 rounded-2xl font-bold text-base bg-amber-100 text-amber-950 border border-amber-300';
+        fb.textContent = `💡 La risposta giusta era "${q.correct.en}" (si legge "${q.correct.phonetic}").`;
+      }
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = currentQuizIdx < quizQuestions.length - 1 ? 'Prossima domanda ➡️' : 'Vedi il risultato finale 🏆';
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIdx < quizQuestions.length - 1) {
+        currentQuizIdx++;
+        renderQuizQuestion();
+      } else {
+        document.getElementById('quizBody').classList.add('hidden');
+        document.getElementById('quizEndScreen').classList.remove('hidden');
+        document.getElementById('quizFinalSummary').textContent = `Hai totalizzato ${quizScore} punti su ${quizQuestions.length}!`;
+        if (quizScore >= 7) launchConfetti();
+      }
+    }
+
+    // =========================================================================
+    // 8. MODALE CLASSROOM & EFFETTO CORIANDOLI
+    // =========================================================================
+    function openClassroomModal() {
+      document.getElementById('classroomModal').classList.remove('hidden');
+    }
+
+    function closeClassroomModal() {
+      document.getElementById('classroomModal').classList.add('hidden');
+    }
+
+    function launchConfetti() {
+      const colors = ['#FACC15', '#3B82F6', '#EC4899', '#14B8A6', '#10B981', '#F97316'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + 'vw';
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 0.6 + 's';
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 3000);
+      }
+    }
+
+    // Avvio iniziale al caricamento pagina
+    window.onload = function () {
+      renderCurrentCard();
+    };
+  </script>
+</body>
+</html>
