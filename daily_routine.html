@@ -1,0 +1,2446 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROUTINE HACKER // Daily Routine & Present Simple</title>
+  <style>
+    /* ==========================================================================
+       DESIGN SYSTEM & VARIABILI (High Contrast Dark Gaming Theme - Zero Distrazioni)
+       ========================================================================== */
+    :root {
+      --bg-base: #0b0f19;
+      --bg-surface: #131a2a;
+      --bg-card: #1a2336;
+      --bg-card-hover: #222d44;
+      --border-subtle: #2b3854;
+      --border-active: #00f0ff;
+
+      --accent-cyan: #00f0ff;
+      --accent-purple: #a855f7;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-pink: #ec4899;
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dark: #090d16;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+
+      --shadow-glow-cyan: 0 0 20px rgba(0, 240, 255, 0.25);
+      --shadow-glow-green: 0 0 20px rgba(16, 185, 129, 0.3);
+      --font-main: Verdana, 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      line-height: 1.6;
+      letter-spacing: 0.015em;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.07) 0%, transparent 40%);
+    }
+
+    /* ==========================================================================
+       HEADER / HUD PERSISTENTE (Feedback Immediato & Dopamina)
+       ========================================================================== */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1rem;
+    }
+
+    .hud-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .agent-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--bg-card);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s;
+    }
+
+    .agent-badge:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    .agent-avatar {
+      font-size: 1.35rem;
+    }
+
+    .agent-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .agent-name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.03em;
+      color: var(--accent-cyan);
+    }
+
+    .agent-rank {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .stat-xp {
+      color: var(--accent-cyan);
+      border-color: rgba(0, 240, 255, 0.3);
+    }
+
+    .stat-streak {
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .xp-bar-wrapper {
+      width: 110px;
+      height: 8px;
+      background: #080b12;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .btn-icon {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    /* ==========================================================================
+       NAVIGAZIONE AUTONOMA (Controllo allo studente)
+       ========================================================================== */
+    .main-wrapper {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 4rem;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-tab {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.85rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      border-color: rgba(0, 240, 255, 0.5);
+      color: var(--text-main);
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.14), rgba(19, 26, 42, 0.95));
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+      box-shadow: var(--shadow-glow-cyan);
+    }
+
+    .nav-tab .tab-icon {
+      font-size: 1.35rem;
+    }
+
+    .nav-tab .tab-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    /* ==========================================================================
+       SCHERMATA SETUP INIZIALE (Autonomia & Identità)
+       ========================================================================== */
+    .setup-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(8, 11, 18, 0.96);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .setup-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--accent-cyan);
+      border-radius: var(--radius-lg);
+      max-width: 520px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: var(--shadow-glow-cyan);
+      text-align: center;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .setup-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .setup-desc {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .avatar-option {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.35rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .avatar-option:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 240, 255, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .avatar-option span:first-child {
+      font-size: 1.8rem;
+    }
+
+    .avatar-option span:last-child {
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .input-nickname {
+      width: 100%;
+      background: var(--bg-base);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      outline: none;
+    }
+
+    .input-nickname:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    /* ==========================================================================
+       BOTTONI & COMPONENTI RIUTILIZZABILI
+       ========================================================================== */
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), #0284c7);
+      color: var(--text-dark);
+      border: none;
+      padding: 0.85rem 1.5rem;
+      border-radius: var(--radius-md);
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 240, 255, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .section-view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .section-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .banner-header {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .banner-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.2rem;
+    }
+
+    .banner-subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ==========================================================================
+       SEZIONE 1: TRAINING ARENA (Carta Singola Cronologica + Audio + Quick Hack)
+       ========================================================================== */
+    .single-card-wrapper {
+      max-width: 680px;
+      margin: 0 auto 2rem;
+    }
+
+    .chrono-progress-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 1rem;
+    }
+
+    .chrono-dot {
+      flex: 1;
+      height: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chrono-dot.active {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+      transform: scaleY(1.25);
+    }
+
+    .chrono-dot.mastered {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .focus-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.25s, transform 0.2s;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .focus-card.mastered {
+      border-color: var(--accent-green);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.1), var(--bg-card));
+    }
+
+    .focus-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .step-counter-pill {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .vocab-time-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.2);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+    }
+
+    .focus-emoji {
+      font-size: 4rem;
+      background: var(--bg-surface);
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 1rem;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--border-subtle);
+    }
+
+    .focus-en {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-bottom: 0.3rem;
+    }
+
+    .focus-it {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 1.1rem;
+    }
+
+    .focus-example {
+      font-size: 1rem;
+      background: var(--bg-base);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      color: #e2e8f0;
+      border-left: 4px solid var(--accent-cyan);
+      margin-bottom: 1.35rem;
+      font-weight: 700;
+    }
+
+    .focus-audio-row {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-audio {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      color: var(--accent-cyan);
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.15s;
+    }
+
+    .btn-audio:hover {
+      background: rgba(0, 240, 255, 0.14);
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-check {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .focus-card.mastered .btn-check {
+      background: var(--accent-green);
+      color: var(--text-dark);
+      border-color: var(--accent-green);
+    }
+
+    .card-nav-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .btn-nav-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.95rem 1rem;
+      border-radius: var(--radius-md);
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.15s;
+    }
+
+    .btn-nav-card:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-nav-card.next-highlight {
+      border-color: rgba(0, 240, 255, 0.5);
+      color: var(--accent-cyan);
+    }
+
+    .btn-nav-card:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Grammar Quick-Hack Box */
+    .grammar-hack-box {
+      background: var(--bg-surface);
+      border: 2px solid var(--accent-purple);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+    }
+
+    .grammar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .hack-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+    }
+
+    .hack-panel h4 {
+      color: var(--accent-cyan);
+      font-size: 0.95rem;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .rule-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.65rem;
+      background: var(--bg-base);
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.45rem;
+      font-size: 0.88rem;
+    }
+
+    .highlight-s {
+      color: var(--accent-amber);
+      font-weight: 900;
+      background: rgba(245, 158, 11, 0.15);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .freq-bar-item {
+      margin-bottom: 0.55rem;
+      font-size: 0.85rem;
+    }
+
+    .freq-bar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.2rem;
+      font-weight: 700;
+    }
+
+    .freq-track {
+      height: 8px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .freq-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+    }
+
+    /* ==========================================================================
+       SEZIONE 2: ACTION MISSIONS (3 Mini-Giochi a Scelta Libera)
+       ========================================================================== */
+    .missions-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .mission-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .mission-card:hover {
+      border-color: var(--accent-cyan);
+      transform: translateY(-3px);
+    }
+
+    .mission-card.selected {
+      border-color: var(--accent-cyan);
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.1), var(--bg-card));
+      box-shadow: var(--shadow-glow-cyan);
+    }
+
+    .mission-card.completed {
+      border-color: var(--accent-green);
+    }
+
+    .mission-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mission-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--accent-cyan);
+    }
+
+    .mission-card.completed .mission-badge {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--accent-green);
+    }
+
+    .mission-arena {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+    }
+
+    /* Mission A: Timeline Rush */
+    .timeline-slots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .time-slot {
+      background: var(--bg-base);
+      border: 2px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .time-slot.filled {
+      border-style: solid;
+      border-color: var(--accent-cyan);
+      background: var(--bg-card);
+    }
+
+    .time-slot.correct {
+      border-color: var(--accent-green);
+      background: rgba(16, 185, 129, 0.15);
+    }
+
+    .time-slot.wrong {
+      border-color: var(--accent-pink);
+      background: rgba(236, 72, 153, 0.15);
+    }
+
+    .slot-clock {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-amber);
+      margin-bottom: 0.3rem;
+    }
+
+    .timeline-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .chip-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+    }
+
+    .chip-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Mission B: Glitch Hunter */
+    .glitch-sentence-box {
+      background: var(--bg-base);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      margin-bottom: 1.1rem;
+    }
+
+    .glitch-words {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .word-token {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.55rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .word-token:hover {
+      border-color: var(--accent-amber);
+      transform: scale(1.04);
+    }
+
+    .word-token.glitched-found {
+      border-color: var(--accent-pink);
+      background: rgba(236, 72, 153, 0.2);
+      color: #fbcfe8;
+    }
+
+    .patch-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    /* Mission C: Match & Snipe */
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .match-tile {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 1rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-align: center;
+      cursor: pointer;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .match-tile:hover:not(.matched) {
+      border-color: var(--accent-cyan);
+    }
+
+    .match-tile.selected {
+      border-color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.18);
+      transform: scale(1.03);
+    }
+
+    .match-tile.matched {
+      border-color: var(--accent-green);
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    /* ==========================================================================
+       SEZIONE 3: FINAL CHALLENGE (My Real Routine - 1ª Persona + Quick Check)
+       ========================================================================== */
+    .final-arena {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .step-indicator-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .step-pill-btn {
+      background: var(--bg-base);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .step-pill-btn.active {
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+      background: rgba(0, 240, 255, 0.12);
+    }
+
+    .step-pill-btn.done {
+      border-color: var(--accent-green);
+      color: var(--accent-green);
+    }
+
+    .builder-palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .routine-pick-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.7rem 0.8rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.15s;
+    }
+
+    .routine-pick-btn:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+    }
+
+    .routine-pick-btn:disabled {
+      opacity: 0.4;
+      border-color: var(--accent-green);
+      cursor: default;
+    }
+
+    .my-routine-stage {
+      background: var(--bg-base);
+      border: 2px solid var(--accent-purple);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .selected-routine-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0.85rem 0;
+    }
+
+    .selected-routine-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .time-select {
+      background: var(--bg-base);
+      color: var(--accent-amber);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 0.35rem 0.5rem;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .live-story-preview {
+      background: #080c15;
+      border-left: 4px solid var(--accent-green);
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      margin-top: 0.85rem;
+      line-height: 1.65;
+    }
+
+    .question-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .q-meta {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .q-prompt {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 1.15rem;
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.9rem 1rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.98rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: var(--bg-card-hover);
+    }
+
+    .option-btn.correct {
+      border-color: var(--accent-green);
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--accent-pink);
+      background: rgba(236, 72, 153, 0.2);
+    }
+
+    .feedback-banner {
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .feedback-banner.show {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    .feedback-banner.success {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid var(--accent-green);
+      color: #6ee7b7;
+    }
+
+    .feedback-banner.hint {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--accent-amber);
+      color: #fde68a;
+    }
+
+    /* Victory Report Screen */
+    .victory-card {
+      text-align: center;
+      padding: 1.5rem;
+      background: var(--bg-card);
+      border: 2px solid var(--accent-green);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glow-green);
+    }
+
+    .loot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+    }
+
+    .loot-item {
+      background: var(--bg-base);
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .loot-val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--accent-cyan);
+    }
+
+    .loot-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .report-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      text-align: left;
+      color: #cbd5e1;
+      margin-bottom: 1rem;
+      white-space: pre-wrap;
+    }
+
+    /* Toast Notification */
+    .xp-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-card);
+      border: 2px solid var(--accent-cyan);
+      color: var(--text-main);
+      padding: 0.75rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-weight: 800;
+      box-shadow: var(--shadow-glow-cyan);
+      z-index: 300;
+      transform: translateY(120%);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .xp-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 600px) {
+      .nav-tab {
+        padding: 0.65rem 0.4rem;
+        font-size: 0.8rem;
+      }
+      .loot-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================================
+       SCHERMATA INIZIALE DI SCELTA IDENTITÀ (Riduzione opposizione & senso di controllo)
+       ========================================================================== -->
+  <div id="setupOverlay" class="setup-overlay">
+    <div class="setup-card">
+      <div class="setup-title">ROUTINE HACKER // 1.0</div>
+      <p class="setup-desc">Nessuna lezione noiosa. Scegli il tuo avatar, imposta il tuo tag e decidi tu da dove iniziare la missione.</p>
+      
+      <div class="avatar-grid" id="avatarGrid">
+        <button type="button" class="avatar-option selected" data-avatar="🐺" onclick="selectAvatar(this)">
+          <span>🐺</span><span>Cyber Wolf</span>
+        </button>
+        <button type="button" class="avatar-option" data-avatar="🦉" onclick="selectAvatar(this)">
+          <span>🦉</span><span>Night Owl</span>
+        </button>
+        <button type="button" class="avatar-option" data-avatar="⚡" onclick="selectAvatar(this)">
+          <span>⚡</span><span>Speedrunner</span>
+        </button>
+        <button type="button" class="avatar-option" data-avatar="🎧" onclick="selectAvatar(this)">
+          <span>🎧</span><span>Beat Maker</span>
+        </button>
+      </div>
+
+      <input type="text" id="nicknameInput" class="input-nickname" placeholder="Scrivi il tuo Nickname (es. Shadow_01)..." maxlength="18">
+      
+      <button type="button" class="btn-primary" style="width: 100%;" onclick="startMissionControl()">
+        🚀 ENTRA NEL SISTEMA
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       HUD SUPERIORE (XP, Livello, Streak, Audio FX)
+       ========================================================================== -->
+  <header class="hud-header">
+    <div class="hud-container">
+      <div class="agent-badge" onclick="reopenSetup()" title="Clicca per cambiare avatar o nickname">
+        <span class="agent-avatar" id="hudAvatar">🐺</span>
+        <div class="agent-info">
+          <span class="agent-name" id="hudName">AGENT_01</span>
+          <span class="agent-rank" id="hudRank">LVL 1 • ROOKIE</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill stat-xp">
+          <span>💎 <span id="hudXp">0</span> XP</span>
+          <div class="xp-bar-wrapper">
+            <div class="xp-bar-fill" id="xpBarFill"></div>
+          </div>
+        </div>
+        <div class="stat-pill stat-streak" title="Serie positiva attuale">
+          <span>🔥 <span id="hudStreak">0</span></span>
+        </div>
+        <button type="button" class="btn-icon" id="soundToggleBtn" onclick="toggleSound()" title="Attiva/Disattiva effetti sonori">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       CONTENITORE PRINCIPALE & NAVIGAZIONE LIBERA
+       ========================================================================== -->
+  <main class="main-wrapper">
+    <nav class="nav-tabs" aria-label="Scegli la tua zona">
+      <button type="button" class="nav-tab active" data-target="training" onclick="switchTab('training')">
+        <span class="tab-icon">🎧</span>
+        <span>1. TRAINING ARENA</span>
+        <span class="tab-sub">1 Card alla volta (07:00 → 23:00)</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="missions" onclick="switchTab('missions')">
+        <span class="tab-icon">🎮</span>
+        <span>2. ACTION MISSIONS</span>
+        <span class="tab-sub">3 Sfide dal tuo libro</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="boss" onclick="switchTab('boss')">
+        <span class="tab-icon">🏆</span>
+        <span>3. MY REAL ROUTINE</span>
+        <span class="tab-sub">Test Finale in 1ª Persona</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================================
+         SEZIONE 1: TRAINING ARENA (1 Card alla volta in Ordine Cronologico)
+         ======================================================================== -->
+    <section id="sec-training" class="section-view active">
+      <div class="banner-header">
+        <div>
+          <h2 class="banner-title">🎧 Training Cronologico (Dalla mattina alla sera)</h2>
+          <p class="banner-subtitle">Una carta alla volta per zero distrazioni. Ascolta, ripeti e scorri avanti o indietro (anche con le frecce ⬅️ ➡️).</p>
+        </div>
+        <div>
+          <span class="stat-pill">Imparate: <strong id="masteredCount" style="color:var(--accent-green); margin-left:4px;">0/17</strong></span>
+        </div>
+      </div>
+
+      <!-- Contenitore Carta Singola -->
+      <div class="single-card-wrapper">
+        <div class="chrono-progress-bar" id="chronoProgressBar"></div>
+        <div id="singleCardContainer"></div>
+        <div class="card-nav-controls">
+          <button type="button" class="btn-nav-card" id="prevCardBtn" onclick="prevVocabCard()">
+            ⬅️ INDIETRO
+          </button>
+          <button type="button" class="btn-nav-card next-highlight" id="nextCardBtn" onclick="nextVocabCard()">
+            AVANTI ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- Grammar Quick-Hack -->
+      <div class="grammar-hack-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <h3 style="font-size:1.1rem; font-weight:900; color:var(--accent-cyan);">⚡ QUICK-HACK: PARLARE DI TE STESSO (1ª PERSONA "I")</h3>
+          <span class="mission-badge">SUPER SEMPLICE</span>
+        </div>
+        <div class="grammar-grid">
+          <div class="hack-panel">
+            <h4>🔑 La Regola per la 1ª Persona (I = Io)</h4>
+            <div class="rule-row">
+              <span><strong>Affermativa (+)</strong></span>
+              <span><strong>I</strong> + verbo base → <em>I <strong>wake up</strong> at 7:00.</em></span>
+            </div>
+            <div class="rule-row">
+              <span><strong>Zero "-S" finale!</strong></span>
+              <span>Con <strong>I</strong> il verbo NON cambia mai!</span>
+            </div>
+            <div class="rule-row">
+              <span><strong>Negativa (-)</strong></span>
+              <span><strong>I don't</strong> + verbo base → <em>I <strong>don't</strong> get up early on Sunday.</em></span>
+            </div>
+            <div class="rule-row">
+              <span><strong>Verbo HAVE (Collocations)</strong></span>
+              <span><em>I <strong>have</strong> breakfast / a shower / a snack / fun.</em></span>
+            </div>
+          </div>
+
+          <div class="hack-panel">
+            <h4>📊 Parole della Frequenza (Prima del verbo!)</h4>
+            <div class="freq-bar-item">
+              <div class="freq-bar-header"><span>ALWAYS (Sempre)</span><span style="color:var(--accent-cyan);">100%</span></div>
+              <div class="freq-track"><div class="freq-fill" style="width:100%;"></div></div>
+            </div>
+            <div class="freq-bar-item">
+              <div class="freq-bar-header"><span>USUALLY (Di solito)</span><span style="color:var(--accent-cyan);">80%</span></div>
+              <div class="freq-track"><div class="freq-fill" style="width:80%;"></div></div>
+            </div>
+            <div class="freq-bar-item">
+              <div class="freq-bar-header"><span>SOMETIMES (A volte)</span><span style="color:var(--accent-cyan);">50%</span></div>
+              <div class="freq-track"><div class="freq-fill" style="width:50%;"></div></div>
+            </div>
+            <div class="freq-bar-item">
+              <div class="freq-bar-header"><span>NEVER (Mai)</span><span style="color:var(--accent-pink);">0%</span></div>
+              <div class="freq-track"><div class="freq-fill" style="width:4%; background:var(--accent-pink);"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SEZIONE 2: ACTION MISSIONS (3 Mini-Giochi dal libro, zero homework)
+         ======================================================================== -->
+    <section id="sec-missions" class="section-view">
+      <div class="banner-header">
+        <div>
+          <h2 class="banner-title">🎮 Scegli la Tua Missione</h2>
+          <p class="banner-subtitle">Decidi tu da quale partire. Tutto basato sulle espressioni reali del tuo libro.</p>
+        </div>
+      </div>
+
+      <div class="missions-selector">
+        <div class="mission-card selected" id="card-mission-a" onclick="selectMission('a')">
+          <div class="mission-header">
+            <span style="font-size:1.6rem;">🎯</span>
+            <span class="mission-badge" id="badge-mission-a">MISSION 1 • +70 XP</span>
+          </div>
+          <div>
+            <h3 style="font-size:1.05rem; font-weight:800;">Collocations Match (HAVE)</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Abbina le espressioni con <strong>have</strong> (es. <em>have a lie-in, have a snack, have a break</em>) al loro significato.</p>
+          </div>
+        </div>
+
+        <div class="mission-card" id="card-mission-b" onclick="selectMission('b')">
+          <div class="mission-header">
+            <span style="font-size:1.6rem;">⏱️</span>
+            <span class="mission-badge" id="badge-mission-b">MISSION 2 • +60 XP</span>
+          </div>
+          <div>
+            <h3 style="font-size:1.05rem; font-weight:800;">Timeline Builder (07:00 → 23:00)</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Metti in ordine cronologico le azioni della giornata dalla sveglia fino a <em>chat online</em> e <em>go to bed</em>.</p>
+          </div>
+        </div>
+
+        <div class="mission-card" id="card-mission-c" onclick="selectMission('c')">
+          <div class="mission-header">
+            <span style="font-size:1.6rem;">⚡</span>
+            <span class="mission-badge" id="badge-mission-c">MISSION 3 • +75 XP</span>
+          </div>
+          <div>
+            <h3 style="font-size:1.05rem; font-weight:800;">First-Person Combo (I + Action)</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Completa le frasi in prima persona scegliendo l'espressione giusta del libro.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Arena dinamica della missione scelta -->
+      <div class="mission-arena" id="missionArena"></div>
+    </section>
+
+    <!-- ========================================================================
+         SEZIONE 3: FINAL CHALLENGE (Test Finale in Prima Persona)
+         ======================================================================== -->
+    <section id="sec-boss" class="section-view">
+      <div class="banner-header">
+        <div>
+          <h2 class="banner-title">🏆 Final Challenge: MY REAL ROUTINE</h2>
+          <p class="banner-subtitle">Ricostruisci la TUA vera giornata in prima persona ("I...") e supera i 5 check lampo finali!</p>
+        </div>
+        <button type="button" class="btn-secondary" onclick="resetFinalChallenge()">🔄 Ricomincia Test</button>
+      </div>
+
+      <div class="final-arena" id="finalArena">
+        <!-- Popolato via JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast XP -->
+  <div id="xpToast" class="xp-toast">+10 XP!</div>
+
+  <script>
+    /* ==========================================================================
+       1. STATO GLOBALE
+       ========================================================================== */
+    const state = {
+      nickname: 'AGENT_01',
+      avatar: '🐺',
+      xp: 0,
+      streak: 0,
+      soundEnabled: true,
+      currentCardIdx: 0,
+      masteredIds: new Set(),
+      missionsCompleted: { a: false, b: false, c: false },
+      currentMission: 'a',
+      final: {
+        step: 1, // 1 = Costruisci la tua routine in 1ª persona, 2 = 5 Domande Lampo, 3 = Report Finale
+        step1Completed: false,
+        myRoutine: [
+          { id: 1, time: 'at 07:00', text: 'I wake up' },
+          { id: 2, time: 'at 07:10', text: 'I get up' },
+          { id: 6, time: 'at 07:45', text: 'I pack my bag for school' },
+          { id: 11, time: 'at 14:15', text: 'I get home' }
+        ],
+        quizIdx: 0,
+        quizCorrect: 0,
+        quizAnswered: false
+      }
+    };
+
+    /* ==========================================================================
+       2. DATABASE CONTENUTI DIDATTICI (Esatto dalla pagina del libro, cronologico, NO homework)
+       ========================================================================== */
+    const VOCAB_DATA = [
+      { id: 1, emoji: '⏰', time: '07:00 • MATTINA', en: 'wake up', it: 'svegliarsi', ex: 'I wake up at seven o’clock.' },
+      { id: 2, emoji: '🛏️', time: '07:10 • MATTINA', en: 'get up', it: 'alzarsi dal letto', ex: 'I get up at ten past seven.' },
+      { id: 3, emoji: '🚿', time: '07:15 • MATTINA', en: 'have a shower / a bath', it: 'farsi una doccia / un bagno', ex: 'I have a shower in the morning.' },
+      { id: 4, emoji: '👕', time: '07:25 • MATTINA', en: 'get dressed', it: 'vestirsi', ex: 'I get dressed in my bedroom.' },
+      { id: 5, emoji: '🥣', time: '07:35 • MATTINA', en: 'have breakfast', it: 'fare colazione', ex: 'I have breakfast before school.' },
+      { id: 6, emoji: '🎒', time: '07:45 • MATTINA', en: 'pack my bag for school', it: 'preparare lo zaino per la scuola', ex: 'I pack my bag for school every morning.' },
+      { id: 7, emoji: '🚪', time: '07:55 • MATTINA', en: 'leave home', it: 'uscire di casa', ex: 'I leave home at five to eight.' },
+      { id: 8, emoji: '🏫', time: '08:15 • SCUOLA', en: 'start school', it: 'iniziare la scuola / le lezioni', ex: 'I start school at quarter past eight.' },
+      { id: 9, emoji: '🥪', time: '11:00 • SCUOLA', en: 'have a break', it: 'fare una pausa / ricreazione', ex: 'We have a break at eleven o’clock.' },
+      { id: 10, emoji: '🍝', time: '13:30 • POMERIGGIO', en: 'have lunch', it: 'pranzare', ex: 'I have lunch at half past one.' },
+      { id: 11, emoji: '🏠', time: '14:15 • POMERIGGIO', en: 'get home / come back home', it: 'tornare a casa', ex: 'I get home from school at 2:15 PM.' },
+      { id: 12, emoji: '🍪', time: '16:00 • POMERIGGIO', en: 'have a snack', it: 'fare uno spuntino / merenda', ex: 'In the afternoon, I have a snack.' },
+      { id: 13, emoji: '☕', time: '16:30 • POMERIGGIO', en: 'have a (cup of) tea / coffee', it: 'prendere un tè / un caffè', ex: 'Sometimes I have a cup of tea.' },
+      { id: 14, emoji: '💬', time: '17:30 • POMERIGGIO', en: 'chat online', it: 'chattare online con gli amici', ex: 'I chat online with my friends.' },
+      { id: 15, emoji: '🎮', time: '18:30 • SERA', en: 'have fun', it: 'divertirsi', ex: 'I have fun in my free time.' },
+      { id: 16, emoji: '🍕', time: '20:00 • SERA', en: 'have dinner', it: 'cenare', ex: 'I have dinner at eight o’clock.' },
+      { id: 17, emoji: '🌙', time: '23:00 • NOTTE & WEEKEND', en: 'go to bed / have a lie-in', it: 'andare a letto / poltrire a letto nel weekend', ex: 'I go to bed at 11 PM. On Sunday I have a lie-in!' }
+    ];
+
+    // Mission 1: Collocations con HAVE (Es. 5 del libro)
+    const COLLOCATIONS_PAIRS = [
+      { id: 1, left: 'have breakfast / lunch / dinner', right: 'fare colazione / pranzo / cena' },
+      { id: 2, left: 'have a shower / a bath', right: 'lavarsi (doccia / bagno)' },
+      { id: 3, left: 'have a break', right: 'fare una breve pausa' },
+      { id: 4, left: 'have a (cup of) tea / coffee', right: 'bere tè o caffè' },
+      { id: 5, left: 'have a snack', right: 'mangiare qualcosa tra i pasti' },
+      { id: 6, left: 'have a lie-in', right: 'stare a letto oltre l’orario solito' },
+      { id: 7, left: 'have fun', right: 'divertirsi' }
+    ];
+
+    // Mission 2: Timeline Builder (Ordine cronologico reale senza compiti)
+    const TIMELINE_ITEMS = [
+      { id: 't1', clock: '07:00 AM', label: '⏰ I wake up & get up' },
+      { id: 't2', clock: '07:35 AM', label: '🥣 I have breakfast' },
+      { id: 't3', clock: '07:45 AM', label: '🎒 I pack my bag for school' },
+      { id: 't4', clock: '07:55 AM', label: '🚪 I leave home' },
+      { id: 't5', clock: '02:15 PM', label: '🏠 I get home from school' },
+      { id: 't6', clock: '05:30 PM', label: '💬 I chat online & have fun' },
+      { id: 't7', clock: '11:00 PM', label: '🌙 I go to bed' }
+    ];
+
+    // Mission 3: First-Person Combo (I + Action dal libro)
+    const FIRST_PERSON_COMBOS = [
+      {
+        sentence: 'Before leaving in the morning, I ______ with my books and phone.',
+        options: ['pack my bag for school', 'have a lie-in', 'go to bed'],
+        correct: 0,
+        hint: 'Prima di uscire prepari lo zaino per la scuola!'
+      },
+      {
+        sentence: 'At 7:55 AM, I open the door and I ______ to go to school.',
+        options: ['come back home', 'leave home', 'have dinner'],
+        correct: 1,
+        hint: 'Uscire di casa in inglese si dice "leave home".'
+      },
+      {
+        sentence: 'After school, I ______ at quarter past two.',
+        options: ['start school', 'get home', 'wake up'],
+        correct: 1,
+        hint: 'Tornare a casa = "get home" (oppure "come back home").'
+      },
+      {
+        sentence: 'At 4:00 PM I am hungry, so I ______.',
+        options: ['have a snack', 'get dressed', 'have a shower'],
+        correct: 0,
+        hint: 'Fare merenda / spuntino = "have a snack".'
+      },
+      {
+        sentence: 'On Sunday morning there is no school, so I ______ until 11 AM!',
+        options: ['start school', 'have a lie-in', 'pack my bag'],
+        correct: 1,
+        hint: 'Restare a letto fino a tardi nel weekend = "have a lie-in"!'
+      }
+    ];
+
+    // Opzioni disponibili nello Step 1 del Test Finale (1ª Persona "I")
+    const PERSONAL_BUILDER_OPTIONS = [
+      { id: 1, emoji: '⏰', text: 'I wake up', defaultTime: 'at 07:00' },
+      { id: 2, emoji: '🛏️', text: 'I get up', defaultTime: 'at 07:10' },
+      { id: 3, emoji: '🚿', text: 'I have a shower', defaultTime: 'in the morning' },
+      { id: 4, emoji: '👕', text: 'I get dressed', defaultTime: 'at 07:25' },
+      { id: 5, emoji: '🥣', text: 'I have breakfast', defaultTime: 'at 07:35' },
+      { id: 6, emoji: '🎒', text: 'I pack my bag for school', defaultTime: 'at 07:45' },
+      { id: 7, emoji: '🚪', text: 'I leave home', defaultTime: 'at 07:55' },
+      { id: 8, emoji: '🏫', text: 'I start school', defaultTime: 'at 08:15' },
+      { id: 9, emoji: '🥪', text: 'I have a break', defaultTime: 'at 11:00' },
+      { id: 10, emoji: '🍝', text: 'I have lunch', defaultTime: 'at 13:30' },
+      { id: 11, emoji: '🏠', text: 'I get home', defaultTime: 'at 14:15' },
+      { id: 12, emoji: '🍪', text: 'I have a snack', defaultTime: 'in the afternoon' },
+      { id: 13, emoji: '💬', text: 'I chat online', defaultTime: 'in the afternoon' },
+      { id: 14, emoji: '🎮', text: 'I have fun', defaultTime: 'in the evening' },
+      { id: 15, emoji: '🍕', text: 'I have dinner', defaultTime: 'at 20:00' },
+      { id: 16, emoji: '🌙', text: 'I go to bed', defaultTime: 'at 23:00' },
+      { id: 17, emoji: '😴', text: 'I have a lie-in', defaultTime: 'on Sunday' }
+    ];
+
+    // Step 2 del Test Finale: 5 Domande Lampo in 1ª Persona
+    const FINAL_QUIZ_QUESTIONS = [
+      {
+        q: 'Vuoi dire "Mi sveglio alle 7:00" in prima persona. Qual è la frase esatta?',
+        options: ['I wakes up at 7:00.', 'I wake up at 7:00.', 'I am wake up at 7:00.'],
+        correct: 1,
+        hint: 'Con "I" (prima persona) non si aggiunge mai la -S al verbo!'
+      },
+      {
+        q: 'Come dici "Torno a casa da scuola alle 14:15"?',
+        options: ['I get home from school at 2:15 PM.', 'I leave home from school at 2:15 PM.', 'I go to bed at 2:15 PM.'],
+        correct: 0,
+        hint: '"Get home" (o "come back home") significa tornare a casa.'
+      },
+      {
+        q: 'Quale verbo si usa nelle collocations: "______ a snack / a break / fun / a lie-in"?',
+        options: ['do', 'have', 'get'],
+        correct: 1,
+        hint: 'Tutte queste espressioni dell’esercizio 5 usano il verbo HAVE!'
+      },
+      {
+        q: 'Vuoi dire "La domenica sto a letto fino a tardi". Come si dice in inglese?',
+        options: ['On Sunday I pack my bag.', 'On Sunday I start school.', 'On Sunday I have a lie-in.'],
+        correct: 2,
+        hint: '"Have a lie-in" significa proprio poltrire a letto oltre l’orario solito!'
+      },
+      {
+        q: 'Completa la frase sulla tua serata: "After dinner, I ______ with my friends and then I go to bed."',
+        options: ['chat online', 'wake up', 'have breakfast'],
+        correct: 0,
+        hint: 'Dopo cena chatti online con gli amici ("chat online") prima di andare a letto.'
+      }
+    ];
+
+    /* ==========================================================================
+       3. MOTORE AUDIO SYNTH & TTS
+       ========================================================================== */
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.12, delay = 0) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function sfxClick() { playTone(520, 'triangle', 0.06); }
+    function sfxSuccess() {
+      playTone(523.25, 'sine', 0.12, 0);
+      playTone(659.25, 'sine', 0.12, 0.08);
+      playTone(783.99, 'sine', 0.2, 0.16);
+    }
+    function sfxError() {
+      playTone(220, 'sawtooth', 0.15, 0);
+      playTone(180, 'sawtooth', 0.2, 0.1);
+    }
+
+    function speakEnglish(text, rate = 0.95) {
+      sfxClick();
+      if (!('speechSynthesis' in window)) {
+        showToast('Audio vocale non supportato su questo browser');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = state.soundEnabled ? '🔊' : '🔇';
+      if (state.soundEnabled) sfxClick();
+    }
+
+    /* ==========================================================================
+       4. GESTIONE XP, LIVELLI & NAVIGAZIONE
+       ========================================================================== */
+    function addXP(amount, message = null) {
+      state.xp += amount;
+      updateHUD();
+      showToast(message || `+${amount} XP!`);
+    }
+
+    function updateStreak(isPositive) {
+      state.streak = isPositive ? state.streak + 1 : 0;
+      document.getElementById('hudStreak').textContent = state.streak;
+    }
+
+    function updateHUD() {
+      document.getElementById('hudXp').textContent = state.xp;
+      document.getElementById('hudStreak').textContent = state.streak;
+
+      let rank = 'LVL 1 • ROOKIE';
+      let progress = (state.xp / 120) * 100;
+
+      if (state.xp >= 380) {
+        rank = 'LVL 4 • 1ST PERSON MASTER';
+        progress = 100;
+      } else if (state.xp >= 240) {
+        rank = 'LVL 3 • ROUTINE PRO';
+        progress = ((state.xp - 240) / 140) * 100;
+      } else if (state.xp >= 120) {
+        rank = 'LVL 2 • FIELD AGENT';
+        progress = ((state.xp - 120) / 120) * 100;
+      }
+
+      document.getElementById('hudRank').textContent = rank;
+      document.getElementById('xpBarFill').style.width = `${Math.min(100, Math.max(8, progress))}%`;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('xpToast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function selectAvatar(btn) {
+      sfxClick();
+      document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.avatar = btn.dataset.avatar;
+    }
+
+    function startMissionControl() {
+      const rawName = document.getElementById('nicknameInput').value.trim();
+      state.nickname = rawName ? rawName.toUpperCase() : 'AGENT_01';
+      document.getElementById('hudName').textContent = state.nickname;
+      document.getElementById('hudAvatar').textContent = state.avatar;
+      document.getElementById('setupOverlay').style.display = 'none';
+      sfxSuccess();
+      showToast(`Benvenuto, ${state.nickname}! Scegli tu da dove partire.`);
+    }
+
+    function reopenSetup() {
+      sfxClick();
+      document.getElementById('setupOverlay').style.display = 'flex';
+    }
+
+    function switchTab(tabName) {
+      sfxClick();
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === tabName);
+      });
+      document.querySelectorAll('.section-view').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `sec-${tabName}`);
+      });
+    }
+
+    /* ==========================================================================
+       5. SEZIONE 1: TRAINING ARENA (UNA CARTA PER VOLTA IN ORDINE CRONOLOGICO)
+       ========================================================================== */
+    function renderSingleVocabCard() {
+      const idx = state.currentCardIdx;
+      const item = VOCAB_DATA[idx];
+      const isMastered = state.masteredIds.has(item.id);
+
+      // Barra superiore cronologica cliccabile
+      const progressBar = document.getElementById('chronoProgressBar');
+      progressBar.innerHTML = VOCAB_DATA.map((v, i) => `
+        <div class="chrono-dot ${i === idx ? 'active' : ''} ${state.masteredIds.has(v.id) ? 'mastered' : ''}" 
+             title="${i + 1}. ${v.en} (${v.time})"
+             onclick="jumpToVocabCard(${i})"></div>
+      `).join('');
+
+      // Carta singola ad alto focus
+      const container = document.getElementById('singleCardContainer');
+      container.innerHTML = `
+        <div class="focus-card ${isMastered ? 'mastered' : ''}">
+          <div class="focus-top-meta">
+            <span class="step-counter-pill">STEP ${idx + 1} DI ${VOCAB_DATA.length}</span>
+            <span class="vocab-time-tag">${item.time}</span>
+          </div>
+
+          <div class="focus-emoji">${item.emoji}</div>
+          <div class="focus-en">${item.en}</div>
+          <div class="focus-it">${item.it}</div>
+
+          <div class="focus-example">
+            🗣️ "${item.ex}"
+          </div>
+
+          <div class="focus-audio-row">
+            <button type="button" class="btn-audio" onclick="speakEnglish('${item.en.replace(/'/g, "\\'")}', 0.95)">
+              🔊 Ascolta Parola
+            </button>
+            <button type="button" class="btn-audio" onclick="speakEnglish('${item.ex.replace(/'/g, "\\'")}', 0.75)">
+              🐢 Frase Lenta
+            </button>
+            <button type="button" class="btn-check" onclick="toggleMastered(${item.id})">
+              ${isMastered ? '✅ IMPARATA!' : '⭐ SEGNA IMPARATA (+10 XP)'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Aggiorna stato pulsanti Avanti / Indietro
+      document.getElementById('prevCardBtn').disabled = (idx === 0);
+      const nextBtn = document.getElementById('nextCardBtn');
+      if (idx === VOCAB_DATA.length - 1) {
+        nextBtn.innerHTML = 'VAI ALLE MISSIONI 🎮';
+      } else {
+        nextBtn.innerHTML = 'AVANTI ➡️';
+      }
+
+      document.getElementById('masteredCount').textContent = `${state.masteredIds.size}/${VOCAB_DATA.length}`;
+    }
+
+    function prevVocabCard() {
+      if (state.currentCardIdx > 0) {
+        state.currentCardIdx--;
+        sfxClick();
+        renderSingleVocabCard();
+      }
+    }
+
+    function nextVocabCard() {
+      if (state.currentCardIdx < VOCAB_DATA.length - 1) {
+        state.currentCardIdx++;
+        sfxClick();
+        renderSingleVocabCard();
+      } else {
+        switchTab('missions');
+      }
+    }
+
+    function jumpToVocabCard(index) {
+      state.currentCardIdx = index;
+      sfxClick();
+      renderSingleVocabCard();
+    }
+
+    function toggleMastered(id) {
+      if (state.masteredIds.has(id)) {
+        state.masteredIds.delete(id);
+        sfxClick();
+      } else {
+        state.masteredIds.add(id);
+        sfxSuccess();
+        addXP(10, 'Espressione sbloccata! +10 XP');
+      }
+      renderSingleVocabCard();
+    }
+
+    // Supporto frecce tastiera nella sezione Training
+    document.addEventListener('keydown', (e) => {
+      const trainingActive = document.getElementById('sec-training').classList.contains('active');
+      const setupHidden = document.getElementById('setupOverlay').style.display === 'none';
+      if (!trainingActive || !setupHidden) return;
+      if (e.key === 'ArrowRight') nextVocabCard();
+      if (e.key === 'ArrowLeft') prevVocabCard();
+    });
+
+    /* ==========================================================================
+       6. SEZIONE 2: ACTION MISSIONS (1, 2, 3)
+       ========================================================================== */
+    function selectMission(missionKey) {
+      sfxClick();
+      state.currentMission = missionKey;
+      ['a', 'b', 'c'].forEach(k => {
+        document.getElementById(`card-mission-${k}`).classList.toggle('selected', k === missionKey);
+      });
+      if (missionKey === 'a') renderMissionA();
+      if (missionKey === 'b') renderMissionB();
+      if (missionKey === 'c') renderMissionC();
+    }
+
+    /* --- MISSION 1 (A): COLLOCATIONS MATCH (VERB HAVE) --- */
+    let matchTiles = [];
+    let selectedTileIdx = null;
+    let matchedPairIds = new Set();
+
+    function initMissionA() {
+      matchedPairIds = new Set();
+      selectedTileIdx = null;
+      const raw = [];
+      COLLOCATIONS_PAIRS.forEach(p => {
+        raw.push({ pairId: p.id, text: p.left, lang: 'en' });
+        raw.push({ pairId: p.id, text: p.right, lang: 'it' });
+      });
+      matchTiles = raw.sort(() => Math.random() - 0.5);
+    }
+
+    function renderMissionA() {
+      if (matchTiles.length === 0) initMissionA();
+      const arena = document.getElementById('missionArena');
+
+      const gridHtml = matchTiles.map((tile, idx) => {
+        const isMatched = matchedPairIds.has(tile.pairId);
+        const isSelected = selectedTileIdx === idx;
+        return `
+          <button type="button" class="match-tile ${isMatched ? 'matched' : ''} ${isSelected ? 'selected' : ''}" 
+            ${isMatched ? 'disabled' : ''} onclick="clickMatchTile(${idx})">
+            ${tile.text}
+          </button>
+        `;
+      }).join('');
+
+      arena.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <div>
+            <h3 style="font-size:1.1rem; font-weight:800;">🎯 Collocations con HAVE (Es. 5 del libro)</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Abbina ogni espressione inglese con <strong>have</strong> al suo significato (${matchedPairIds.size}/${COLLOCATIONS_PAIRS.length}).</p>
+          </div>
+          <button type="button" class="btn-secondary" onclick="initMissionA(); renderMissionA();">🔄 Mescola</button>
+        </div>
+        <div class="match-grid">${gridHtml}</div>
+      `;
+    }
+
+    function clickMatchTile(idx) {
+      if (selectedTileIdx === idx) {
+        selectedTileIdx = null;
+        sfxClick();
+        renderMissionA();
+        return;
+      }
+
+      if (selectedTileIdx === null) {
+        selectedTileIdx = idx;
+        sfxClick();
+        if (matchTiles[idx].lang === 'en') speakEnglish(matchTiles[idx].text, 0.95);
+        renderMissionA();
+        return;
+      }
+
+      const first = matchTiles[selectedTileIdx];
+      const second = matchTiles[idx];
+
+      if (first.pairId === second.pairId && first.lang !== second.lang) {
+        matchedPairIds.add(first.pairId);
+        selectedTileIdx = null;
+        sfxSuccess();
+        updateStreak(true);
+        addXP(10, 'Collocation agganciata! +10 XP');
+
+        if (matchedPairIds.size === COLLOCATIONS_PAIRS.length && !state.missionsCompleted.a) {
+          state.missionsCompleted.a = true;
+          document.getElementById('card-mission-a').classList.add('completed');
+          document.getElementById('badge-mission-a').textContent = '✅ COMPLETATA';
+        }
+      } else {
+        sfxError();
+        updateStreak(false);
+        selectedTileIdx = null;
+      }
+      renderMissionA();
+    }
+
+    /* --- MISSION 2 (B): TIMELINE BUILDER (ORDINE CRONOLOGICO SENZA HOMEWORK) --- */
+    let timelinePlaced = new Array(TIMELINE_ITEMS.length).fill(null);
+    let timelineShuffled = [];
+
+    function initMissionB() {
+      timelinePlaced = new Array(TIMELINE_ITEMS.length).fill(null);
+      timelineShuffled = [...TIMELINE_ITEMS].sort(() => Math.random() - 0.5);
+    }
+
+    function renderMissionB() {
+      if (timelineShuffled.length === 0) initMissionB();
+      const arena = document.getElementById('missionArena');
+
+      const slotsHtml = TIMELINE_ITEMS.map((slot, idx) => {
+        const placedItem = timelinePlaced[idx];
+        return `
+          <div class="time-slot ${placedItem ? 'filled' : ''}" id="tslot-${idx}" onclick="removeFromSlot(${idx})">
+            <span class="slot-clock">${slot.clock}</span>
+            <span style="font-weight:800; font-size:0.86rem;">
+              ${placedItem ? placedItem.label : 'Clicca azione sotto'}
+            </span>
+          </div>
+        `;
+      }).join('');
+
+      const usedIds = new Set(timelinePlaced.filter(Boolean).map(i => i.id));
+      const poolHtml = timelineShuffled.map(item => `
+        <button type="button" class="chip-btn" ${usedIds.has(item.id) ? 'disabled' : ''} onclick="placeInNextSlot('${item.id}')">
+          ${item.label}
+        </button>
+      `).join('');
+
+      arena.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <div>
+            <h3 style="font-size:1.1rem; font-weight:800;">⏱️ Timeline Builder: Ordine Cronologico</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted);">Metti in ordine la giornata dalla mattina alla sera (tocca uno slot per liberarlo).</p>
+          </div>
+          <button type="button" class="btn-secondary" onclick="initMissionB(); renderMissionB();">🔄 Mescola</button>
+        </div>
+        <div class="timeline-slots">${slotsHtml}</div>
+        <div class="timeline-pool">${poolHtml}</div>
+        <div style="text-align:center;">
+          <button type="button" class="btn-primary" onclick="checkMissionB()">⚡ VERIFICA TIMELINE</button>
+        </div>
+        <div id="missionBFeedback" class="feedback-banner"></div>
+      `;
+    }
+
+    function placeInNextSlot(itemId) {
+      const nextEmpty = timelinePlaced.findIndex(x => x === null);
+      if (nextEmpty === -1) return;
+      const item = TIMELINE_ITEMS.find(i => i.id === itemId);
+      timelinePlaced[nextEmpty] = item;
+      sfxClick();
+      renderMissionB();
+    }
+
+    function removeFromSlot(idx) {
+      if (!timelinePlaced[idx]) return;
+      timelinePlaced[idx] = null;
+      sfxClick();
+      renderMissionB();
+    }
+
+    function checkMissionB() {
+      const fb = document.getElementById('missionBFeedback');
+      if (timelinePlaced.includes(null)) {
+        sfxError();
+        fb.className = 'feedback-banner show hint';
+        fb.textContent = '⚠️ Inserisci prima tutte e 7 le azioni negli orari!';
+        return;
+      }
+
+      let allRight = true;
+      timelinePlaced.forEach((item, idx) => {
+        const slotEl = document.getElementById(`tslot-${idx}`);
+        if (item.id === TIMELINE_ITEMS[idx].id) {
+          slotEl.classList.add('correct');
+        } else {
+          slotEl.classList.add('wrong');
+          allRight = false;
+        }
+      });
+
+      if (allRight) {
+        sfxSuccess();
+        updateStreak(true);
+        fb.className = 'feedback-banner show success';
+        fb.textContent = '🔥 PERFETTO! Sequenza cronologica al 100%!';
+        if (!state.missionsCompleted.b) {
+          state.missionsCompleted.b = true;
+          document.getElementById('card-mission-b').classList.add('completed');
+          document.getElementById('badge-mission-b').textContent = '✅ COMPLETATA';
+          addXP(60, 'Mission 2 Completata! +60 XP');
+        }
+      } else {
+        sfxError();
+        updateStreak(false);
+        fb.className = 'feedback-banner show hint';
+        fb.textContent = '💡 Quasi! Gli slot in rosa non sono nell’orario giusto. Cliccali per spostarli!';
+      }
+    }
+
+    /* --- MISSION 3 (C): FIRST-PERSON COMBO (I + ACTION) --- */
+    let comboIdx = 0;
+
+    function renderMissionC() {
+      const arena = document.getElementById('missionArena');
+      if (comboIdx >= FIRST_PERSON_COMBOS.length) {
+        arena.innerHTML = `
+          <div style="text-align:center; padding:1.5rem;">
+            <div style="font-size:3rem; margin-bottom:0.5rem;">⚡</div>
+            <h3 style="font-size:1.3rem; font-weight:900; color:var(--accent-green);">COMBO IN 1ª PERSONA COMPLETATA!</h3>
+            <p style="color:var(--text-muted); margin:0.5rem 0 1.25rem;">Padroneggi tutte le espressioni chiave del libro con "I".</p>
+            <button type="button" class="btn-secondary" onclick="comboIdx=0; renderMissionC();">🔄 Gioca ancora</button>
+          </div>
+        `;
+        return;
+      }
+
+      const current = FIRST_PERSON_COMBOS[comboIdx];
+      arena.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <h3 style="font-size:1.1rem; font-weight:800;">⚡ First-Person Combo (${comboIdx + 1}/${FIRST_PERSON_COMBOS.length})</h3>
+          <span class="mission-badge">Scegli l'espressione del libro</span>
+        </div>
+        <div class="question-box" style="margin-bottom:0;">
+          <div class="q-prompt">"${current.sentence}"</div>
+          <div class="options-list">
+            ${current.options.map((opt, i) => `
+              <button type="button" class="option-btn" onclick="checkComboChoice(${i})">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="missionCFeedback" class="feedback-banner"></div>
+        </div>
+      `;
+    }
+
+    function checkComboChoice(choiceIdx) {
+      const current = FIRST_PERSON_COMBOS[comboIdx];
+      const fb = document.getElementById('missionCFeedback');
+      if (choiceIdx === current.correct) {
+        sfxSuccess();
+        updateStreak(true);
+        addXP(15, 'Combo perfetta! +15 XP');
+        comboIdx++;
+        if (comboIdx >= FIRST_PERSON_COMBOS.length && !state.missionsCompleted.c) {
+          state.missionsCompleted.c = true;
+          document.getElementById('card-mission-c').classList.add('completed');
+          document.getElementById('badge-mission-c').textContent = '✅ COMPLETATA';
+        }
+        renderMissionC();
+      } else {
+        sfxError();
+        updateStreak(false);
+        fb.className = 'feedback-banner show hint';
+        fb.textContent = `💡 Indizio: ${current.hint}`;
+      }
+    }
+
+    /* ==========================================================================
+       7. SEZIONE 3: TEST FINALE (MY REAL ROUTINE IN 1ª PERSONA + 5 QUICK CHECK)
+       ========================================================================== */
+    function resetFinalChallenge() {
+      sfxClick();
+      state.final = {
+        step: 1,
+        step1Completed: false,
+        myRoutine: [
+          { id: 1, time: 'at 07:00', text: 'I wake up' },
+          { id: 2, time: 'at 07:10', text: 'I get up' },
+          { id: 6, time: 'at 07:45', text: 'I pack my bag for school' },
+          { id: 11, time: 'at 14:15', text: 'I get home' }
+        ],
+        quizIdx: 0,
+        quizCorrect: 0,
+        quizAnswered: false
+      };
+      renderFinalChallenge();
+    }
+
+    function setFinalStep(stepNum) {
+      sfxClick();
+      state.final.step = stepNum;
+      renderFinalChallenge();
+    }
+
+    function renderFinalChallenge() {
+      const arena = document.getElementById('finalArena');
+      const f = state.final;
+
+      if (f.step === 3) {
+        renderFinalVictoryReport(arena);
+        return;
+      }
+
+      const tabsHeader = `
+        <div class="step-indicator-tabs">
+          <button type="button" class="step-pill-btn ${f.step === 1 ? 'active' : ''} ${f.step1Completed ? 'done' : ''}" onclick="setFinalStep(1)">
+            ${f.step1Completed ? '✅' : '1️⃣'} STEP 1: COSTRUISCI LA TUA ROUTINE (1ª PERSONA)
+          </button>
+          <button type="button" class="step-pill-btn ${f.step === 2 ? 'active' : ''}" onclick="setFinalStep(2)">
+            2️⃣ STEP 2: 5 DOMANDE LAMPO IN 1ª PERSONA
+          </button>
+        </div>
+      `;
+
+      if (f.step === 1) {
+        const selectedIds = new Set(f.myRoutine.map(r => r.id));
+
+        const paletteHtml = PERSONAL_BUILDER_OPTIONS.map(opt => `
+          <button type="button" class="routine-pick-btn" ${selectedIds.has(opt.id) ? 'disabled' : ''} onclick="addPersonalAction(${opt.id})">
+            <span>${opt.emoji}</span>
+            <span>${opt.text}</span>
+          </button>
+        `).join('');
+
+        const timeOptions = [
+          'at 07:00', 'at 07:10', 'at 07:30', 'at 07:45', 'at 08:00', 'at 08:15',
+          'at 11:00', 'at 13:30', 'at 14:15', 'in the afternoon', 'in the evening',
+          'at 20:00', 'at 23:00', 'on Sunday'
+        ];
+
+        const selectedRowsHtml = f.myRoutine.map((item, idx) => `
+          <div class="selected-routine-row">
+            <div style="font-weight:800; font-size:0.95rem;">
+              <span style="color:var(--accent-cyan); margin-right:6px;">${idx + 1}.</span>
+              ${item.text}
+            </div>
+            <div style="display:flex; align-items:center; gap:0.4rem;">
+              <select class="time-select" onchange="updatePersonalTime(${idx}, this.value)">
+                ${timeOptions.map(t => `<option value="${t}" ${item.time === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+              <button type="button" class="btn-secondary" style="padding:0.25rem 0.5rem;" onclick="movePersonalAction(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn-secondary" style="padding:0.25rem 0.5rem;" onclick="movePersonalAction(${idx}, 1)" ${idx === f.myRoutine.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn-secondary" style="padding:0.25rem 0.5rem; color:var(--accent-pink);" onclick="removePersonalAction(${idx})">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+        const generatedParagraph = generateFirstPersonText();
+        const readyToConfirm = f.myRoutine.length >= 6;
+
+        arena.innerHTML = `
+          ${tabsHeader}
+          <div style="margin-bottom:1rem;">
+            <h3 style="font-size:1.1rem; font-weight:900; color:var(--accent-cyan);">✍️ Ricostruisci la TUA vera giornata in prima persona ("I...")</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted);">Nessuno ti obbliga a inserire cose che non fai! Scegli almeno <strong>6 azioni reali</strong> che fai tu, imposta l'orario e ascolta il testo in inglese che hai creato.</p>
+          </div>
+
+          <div class="builder-palette">${paletteHtml}</div>
+
+          <div class="my-routine-stage">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <span style="font-weight:800; font-size:0.9rem; color:var(--accent-purple);">
+                📋 LA TUA SEQUENZA (${f.myRoutine.length} azioni — minimo 6)
+              </span>
+              <button type="button" class="btn-audio" style="padding:0.45rem 0.85rem; font-size:0.82rem;" onclick="speakEnglish('${generatedParagraph.replace(/'/g, "\\'")}', 0.9)">
+                🔊 Ascolta la MIA Routine
+              </button>
+            </div>
+
+            <div class="selected-routine-list">
+              ${selectedRowsHtml || '<p style="color:var(--text-muted); font-size:0.88rem;">Clicca i pulsanti qui sopra per aggiungere le tue azioni!</p>'}
+            </div>
+
+            <div class="live-story-preview">
+              <div style="font-size:0.75rem; text-transform:uppercase; color:var(--accent-green); font-weight:800; margin-bottom:0.25rem;">
+                Anteprima Testo in Inglese (1ª Persona):
+              </div>
+              "${generatedParagraph}"
+            </div>
+          </div>
+
+          <div style="text-align:center;">
+            <button type="button" class="btn-primary" ${!readyToConfirm ? 'disabled style="opacity:0.45; cursor:not-allowed;"' : ''} onclick="confirmStep1Routine()">
+              ${readyToConfirm ? '✅ CONFERMA LA MIA ROUTINE (+50 XP) E VAI ALLO STEP 2 ➡️' : `Aggiungi ancora ${6 - f.myRoutine.length} azioni per continuare`}
+            </button>
+          </div>
+        `;
+      } else if (f.step === 2) {
+        const qObj = FINAL_QUIZ_QUESTIONS[f.quizIdx];
+        arena.innerHTML = `
+          ${tabsHeader}
+          <div class="question-box">
+            <div class="q-meta">Quick Check in 1ª Persona • Domanda ${f.quizIdx + 1} di ${FINAL_QUIZ_QUESTIONS.length}</div>
+            <div class="q-prompt">${qObj.q}</div>
+            <div class="options-list">
+              ${qObj.options.map((opt, i) => `
+                <button type="button" class="option-btn" id="fqopt-${i}" ${f.quizAnswered ? 'disabled' : ''} onclick="answerFinalQuiz(${i})">
+                  ${opt}
+                </button>
+              `).join('')}
+            </div>
+            <div id="finalQuizFeedback" class="feedback-banner"></div>
+            ${f.quizAnswered ? `
+              <div style="margin-top:1.1rem; text-align:right;">
+                <button type="button" class="btn-primary" onclick="nextFinalQuizQuestion()">
+                  ${f.quizIdx === FINAL_QUIZ_QUESTIONS.length - 1 ? '🏆 COMPLETA TEST E VEDI REPORT' : 'PROSSIMA DOMANDA ➡️'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+    }
+
+    function addPersonalAction(id) {
+      const opt = PERSONAL_BUILDER_OPTIONS.find(o => o.id === id);
+      if (!opt) return;
+      state.final.myRoutine.push({ id: opt.id, time: opt.defaultTime, text: opt.text });
+      sfxClick();
+      renderFinalChallenge();
+    }
+
+    function removePersonalAction(idx) {
+      state.final.myRoutine.splice(idx, 1);
+      sfxClick();
+      renderFinalChallenge();
+    }
+
+    function movePersonalAction(idx, dir) {
+      const newIdx = idx + dir;
+      if (newIdx < 0 || newIdx >= state.final.myRoutine.length) return;
+      const temp = state.final.myRoutine[idx];
+      state.final.myRoutine[idx] = state.final.myRoutine[newIdx];
+      state.final.myRoutine[newIdx] = temp;
+      sfxClick();
+      renderFinalChallenge();
+    }
+
+    function updatePersonalTime(idx, newTime) {
+      state.final.myRoutine[idx].time = newTime;
+      sfxClick();
+      renderFinalChallenge();
+    }
+
+    function generateFirstPersonText() {
+      const list = state.final.myRoutine;
+      if (list.length === 0) return 'I wake up...';
+      const connectors = ['First, ', 'Then, ', 'After that, ', 'Next, ', 'Later, ', 'In the afternoon, ', 'In the evening, ', 'Finally, '];
+      return list.map((item, idx) => {
+        const prefix = idx === 0 ? 'First, ' : (idx === list.length - 1 ? 'Finally, ' : (connectors[idx % connectors.length]));
+        return `${prefix}${item.text} ${item.time}.`;
+      }).join(' ');
+    }
+
+    function confirmStep1Routine() {
+      if (state.final.myRoutine.length < 6) return;
+      if (!state.final.step1Completed) {
+        state.final.step1Completed = true;
+        addXP(50, 'Routine in 1ª persona creata! +50 XP');
+      }
+      sfxSuccess();
+      state.final.step = 2;
+      renderFinalChallenge();
+    }
+
+    function answerFinalQuiz(choiceIdx) {
+      if (state.final.quizAnswered) return;
+      const qObj = FINAL_QUIZ_QUESTIONS[state.final.quizIdx];
+      const fb = document.getElementById('finalQuizFeedback');
+
+      if (choiceIdx === qObj.correct) {
+        state.final.quizAnswered = true;
+        state.final.quizCorrect++;
+        sfxSuccess();
+        updateStreak(true);
+        addXP(20, 'Risposta esatta! +20 XP');
+        renderFinalChallenge();
+        document.getElementById(`fqopt-${choiceIdx}`).classList.add('correct');
+        const newFb = document.getElementById('finalQuizFeedback');
+        newFb.className = 'feedback-banner show success';
+        newFb.textContent = '💥 ESATTO! Ottimo controllo della prima persona!';
+      } else {
+        sfxError();
+        updateStreak(false);
+        document.getElementById(`fqopt-${choiceIdx}`).classList.add('wrong');
+        document.getElementById(`fqopt-${choiceIdx}`).disabled = true;
+        fb.className = 'feedback-banner show hint';
+        fb.textContent = `💡 Suggerimento: ${qObj.hint}`;
+      }
+    }
+
+    function nextFinalQuizQuestion() {
+      sfxClick();
+      if (state.final.quizIdx < FINAL_QUIZ_QUESTIONS.length - 1) {
+        state.final.quizIdx++;
+        state.final.quizAnswered = false;
+      } else {
+        state.final.step = 3;
+      }
+      renderFinalChallenge();
+    }
+
+    function renderFinalVictoryReport(arena) {
+      sfxSuccess();
+      const missionsDoneCount = Object.values(state.missionsCompleted).filter(Boolean).length;
+      const now = new Date().toLocaleDateString('it-IT');
+      const personalRoutineText = generateFirstPersonText();
+
+      const reportText = 
+`=== MISSION REPORT // MY REAL DAILY ROUTINE ===
+Studente: ${state.avatar} ${state.nickname}
+Data: ${now}
+Badge Sbloccato: 🏆 1ST PERSON ROUTINE MASTER
+XP Totali: ${state.xp} XP
+Card Cronologiche Imparate: ${state.masteredIds.size}/${VOCAB_DATA.length}
+Missioni Completate: ${missionsDoneCount}/3
+Quick Check 1ª Persona: ${state.final.quizCorrect}/${FINAL_QUIZ_QUESTIONS.length}
+
+--- DAILY ROUTINE IN 1ª PERSONA RICOSTRUITA DALL'ALUNNO ---
+"${personalRoutineText}"
+=======================================================`;
+
+      arena.innerHTML = `
+        <div class="victory-card">
+          <div style="font-size:3.5rem; margin-bottom:0.5rem;">🏆</div>
+          <h2 style="font-size:1.55rem; font-weight:900; color:var(--accent-green);">BADGE SBLOCCATO: 1ST PERSON ROUTINE MASTER!</h2>
+          <p style="color:var(--text-muted); margin-top:0.35rem;">Hai ricostruito la tua giornata reale in prima persona in inglese, ${state.nickname}!</p>
+
+          <div class="loot-grid">
+            <div class="loot-item">
+              <div class="loot-val">${state.xp}</div>
+              <div class="loot-lbl">XP Totali</div>
+            </div>
+            <div class="loot-item">
+              <div class="loot-val">${state.final.myRoutine.length}</div>
+              <div class="loot-lbl">Azioni in 1ª Pers.</div>
+            </div>
+            <div class="loot-item">
+              <div class="loot-val">${state.final.quizCorrect}/${FINAL_QUIZ_QUESTIONS.length}</div>
+              <div class="loot-lbl">Quick Check</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1rem;">
+            <button type="button" class="btn-audio" onclick="speakEnglish('${personalRoutineText.replace(/'/g, "\\'")}', 0.9)">
+              🔊 Ascolta la tua Daily Routine completa
+            </button>
+          </div>
+
+          <div class="report-box" id="missionReportText">${reportText}</div>
+
+          <div style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="copyReport()">📋 COPIA REPORT PER IL PROF</button>
+            <button type="button" class="btn-secondary" onclick="resetFinalChallenge()">🔄 Modifica la mia Routine</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyReport() {
+      const text = document.getElementById('missionReportText').textContent;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = text;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        sfxSuccess();
+        showToast('✅ Report con la tua routine copiato!');
+      } catch (e) {
+        showToast('Seleziona e copia il testo nel riquadro');
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    /* ==========================================================================
+       8. INIZIALIZZAZIONE AL CARICAMENTO
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSingleVocabCard();
+      initMissionA();
+      renderMissionA();
+      renderFinalChallenge();
+      updateHUD();
+    });
+  </script>
+</body>
+</html>
