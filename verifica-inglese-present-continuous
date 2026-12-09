@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Allenamento Verifica Inglese — Present Continuous &amp; Food</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --err-bg: #fee2e2;
+      --err-border: #dc2626;
+      --err-text: #7f1d1d;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 60px;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      font-size: 18px;
+      line-height: 1.55;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    /* Sticky Progress & Score Bar */
+    .status-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .progress-wrap {
+      flex: 1 1 260px;
+    }
+
+    .progress-label {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .btn-helper {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-helper:hover {
+      background: #dbeafe;
+    }
+
+    /* Grammar & Vocabulary Reference Box */
+    .helper-panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .helper-panel.open {
+      display: block;
+    }
+
+    .helper-panel h2 {
+      margin: 0 0 14px;
+      font-size: 19px;
+      color: var(--primary);
+    }
+
+    .grammar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .grammar-box {
+      background: #f8fafc;
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .grammar-box strong {
+      display: block;
+      color: var(--primary);
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 16px;
+    }
+
+    /* Exercise Cards */
+    .exercise-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+
+    .exercise-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 8px;
+      margin: 0 0 12px;
+    }
+
+    .exercise-desc {
+      margin: 0 0 18px;
+      font-size: 17px;
+    }
+
+    .question-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+
+    .question-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .cue-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-weight: bold;
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .opt-btn {
+      flex: 1 1 260px;
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 17px;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+      font-weight: bold;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .feedback-msg {
+      margin-top: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      min-height: 24px;
+    }
+
+    .feedback-msg.ok {
+      color: var(--ok-text);
+    }
+
+    .feedback-msg.err {
+      color: var(--err-text);
+    }
+
+    /* Final Summary Card */
+    .summary-card {
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .summary-card h2 {
+      margin: 0 0 10px;
+      color: var(--primary);
+      font-size: 22px;
+    }
+
+    .score-big {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--primary);
+      margin: 10px 0 16px;
+    }
+
+    .btn-reset {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 24px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #172554;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Allenamento Interattivo — Verifica di Inglese</h1>
+      <p><strong>Argomenti:</strong> Present Continuous (am / is / are + -ing), Daily Routine e Cibi.</p>
+    </header>
+
+    <div class="status-bar">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Progresso esercizi</span>
+          <span id="progress-text">0 / 22</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+      <button type="button" class="btn-helper" id="toggle-helper">
+        Aiuto Regole &amp; Parole
+      </button>
+    </div>
+
+    <!-- Schema di aiuto rapido -->
+    <section class="helper-panel" id="helper-panel" aria-label="Schema di aiuto">
+      <h2>Schema Veloce: AM / IS / ARE + verbo-ing</h2>
+      <div class="grammar-grid">
+        <div class="grammar-box">
+          <strong>I</strong>
+          am + verbo-ing<br />
+          <em>(es. I am eating)</em>
+        </div>
+        <div class="grammar-box">
+          <strong>HE / SHE / IT</strong>
+          is + verbo-ing<br />
+          <em>(es. She is brushing)</em>
+        </div>
+        <div class="grammar-box">
+          <strong>WE / YOU / THEY</strong>
+          are + verbo-ing<br />
+          <em>(es. They are going)</em>
+        </div>
+      </div>
+
+      <h2>Dizionario Rapido dei Cibi</h2>
+      <div class="vocab-grid">
+        <div>• <strong>cereal</strong> = cereali</div>
+        <div>• <strong>yoghurt</strong> = yogurt</div>
+        <div>• <strong>chicken</strong> = pollo</div>
+        <div>• <strong>rice</strong> = riso</div>
+        <div>• <strong>ham</strong> = prosciutto</div>
+        <div>• <strong>cheese</strong> = formaggio</div>
+        <div>• <strong>strawberries</strong> = fragole</div>
+        <div>• <strong>pears</strong> = pere</div>
+        <div>• <strong>grapes</strong> = uva</div>
+        <div>• <strong>tuna</strong> = tonno</div>
+        <div>• <strong>sweetcorn</strong> = mais</div>
+        <div>• <strong>crisps</strong> = patatine</div>
+        <div>• <strong>beef</strong> = carne di manzo</div>
+        <div>• <strong>carrots</strong> = carote</div>
+        <div>• <strong>lettuce</strong> = lattuga</div>
+        <div>• <strong>bread</strong> = pane</div>
+        <div>• <strong>peaches</strong> = pesche</div>
+        <div>• <strong>aubergines</strong> = melanzane</div>
+      </div>
+    </section>
+
+    <main id="quiz-root"></main>
+
+    <section class="summary-card">
+      <h2>Risultato Finale</h2>
+      <div class="score-big" id="final-score">Punteggio: 0 / 22</div>
+      <p id="final-message">Completa tutte le domande cliccando sull'opzione giusta per ogni frase.</p>
+      <button type="button" class="btn-reset" id="reset-btn">Ricomincia da capo</button>
+    </section>
+  </div>
+
+  <script>
+    const exercises = [
+      {
+        title: "ESERCIZIO 1 — DAILY ROUTINE IN ACTION",
+        desc: "Leggi l'indizio e clicca sull'opzione giusta (1 oppure 2).",
+        questions: [
+          {
+            cue: "Indizio: 7:30 a.m. — getting up (Mark = he)",
+            prompt: "1. It's 7:30 a.m. Mark [ ___ ] right now.",
+            options: ["1) is getting up", "2) are getting up"],
+            correct: 0,
+            hint: "Mark è una persona sola (he), quindi si usa IS."
+          },
+          {
+            cue: "Indizio: 7:45 a.m. — brushing teeth (Sara = she)",
+            prompt: "2. In the bathroom, Sara [ ___ ] her teeth.",
+            options: ["1) am brushing", "2) is brushing"],
+            correct: 1,
+            hint: "Sara è una persona sola (she), quindi si usa IS."
+          },
+          {
+            cue: "Indizio: 8:00 a.m. — going by bus (The students = they)",
+            prompt: "3. Look! The students [ ___ ] to school by bus.",
+            options: ["1) is going", "2) are going"],
+            correct: 1,
+            hint: "The students sono tanti (they), quindi si usa ARE."
+          },
+          {
+            cue: "Indizio: 4:00 p.m. — doing homework (I)",
+            prompt: "4. At the moment, I [ ___ ] my English homework.",
+            options: ["1) am doing", "2) is doing"],
+            correct: 0,
+            hint: "Con I si usa sempre AM."
+          },
+          {
+            cue: "Indizio: 8:00 p.m. — having dinner (Mum and Dad = they)",
+            prompt: "5. Now it's 8:00 p.m. Mum and Dad [ ___ ] dinner.",
+            options: ["1) are having", "2) is having"],
+            correct: 0,
+            hint: "Mum and Dad sono due persone (they), quindi si usa ARE."
+          },
+          {
+            cue: "Indizio: 9:00 p.m. — watching TV (My brother = he)",
+            prompt: "6. Listen! My brother [ ___ ] TV in the living room.",
+            options: ["1) are watching", "2) is watching"],
+            correct: 1,
+            hint: "My brother è una persona sola (he), quindi si usa IS."
+          }
+        ]
+      },
+      {
+        title: "ESERCIZIO 2 — WHAT ARE THEY EATING? (Cibi)",
+        desc: "Scegli la traduzione italiana giusta per ogni frase inglese.",
+        questions: [
+          {
+            cue: "Parole chiave: cereal + yoghurt",
+            prompt: "1. Tom is eating cereal and yoghurt.",
+            options: [
+              "1) Tom sta mangiando cereali e yogurt.",
+              "2) Tom sta mangiando pollo e riso."
+            ],
+            correct: 0,
+            hint: "cereal = cereali, yoghurt = yogurt."
+          },
+          {
+            cue: "Parole chiave: chicken + rice",
+            prompt: "2. Anna is eating chicken and rice.",
+            options: [
+              "1) Anna sta mangiando fragole e pere.",
+              "2) Anna sta mangiando pollo e riso."
+            ],
+            correct: 1,
+            hint: "chicken = pollo, rice = riso."
+          },
+          {
+            cue: "Parole chiave: ham + cheese",
+            prompt: "3. We are making ham and cheese.",
+            options: [
+              "1) Stiamo preparando prosciutto e formaggio.",
+              "2) Stiamo cucinando tonno e mais."
+            ],
+            correct: 0,
+            hint: "ham = prosciutto, cheese = formaggio."
+          },
+          {
+            cue: "Parole chiave: strawberries + pears",
+            prompt: "4. Lucy is eating strawberries and pears.",
+            options: [
+              "1) Lucy sta mangiando patatine.",
+              "2) Lucy sta mangiando fragole e pere."
+            ],
+            correct: 1,
+            hint: "strawberries = fragole, pears = pere."
+          },
+          {
+            cue: "Parole chiave: tuna + sweetcorn",
+            prompt: "5. My dad is cooking tuna and sweetcorn.",
+            options: [
+              "1) Mio padre sta cucinando tonno e mais.",
+              "2) Mio padre sta mangiando cereali e yogurt."
+            ],
+            correct: 0,
+            hint: "tuna = tonno, sweetcorn = mais."
+          }
+        ]
+      },
+      {
+        title: "ESERCIZIO 3 — LUNCHTIME AT HOME (Pranzo a casa)",
+        desc: "Leggi il piatto nella scheda e completa la frase con la parola giusta.",
+        questions: [
+          {
+            cue: "Scheda: Emma and Leo = 2 persone (they)",
+            prompt: "1. Emma and Leo [ ___ ] lunch in the kitchen.",
+            options: ["1) are having", "2) is eating"],
+            correct: 0,
+            hint: "Emma and Leo sono due persone, quindi serve ARE."
+          },
+          {
+            cue: "Scheda EMMA'S PLATE: beef + carrots + spinach",
+            prompt: "2. Emma is eating beef with [ ___ ] and spinach.",
+            options: ["1) carrots", "2) lettuce"],
+            correct: 0,
+            hint: "Nel piatto di Emma ci sono beef, carrots e spinach."
+          },
+          {
+            cue: "Scheda LEO'S SALAD: lettuce + cucumbers",
+            prompt: "3. Leo is eating a salad with [ ___ ] and cucumbers.",
+            options: ["1) bread", "2) lettuce"],
+            correct: 1,
+            hint: "Nell'insalata di Leo ci sono lettuce e cucumbers."
+          },
+          {
+            cue: "Scheda FRUIT BOWL: pineapple + peaches",
+            prompt: "4. For dessert they are eating pineapple and [ ___ ].",
+            options: ["1) peaches", "2) carrots"],
+            correct: 0,
+            hint: "Nella ciotola della frutta ci sono pineapple e peaches."
+          }
+        ]
+      },
+      {
+        title: "ESERCIZIO 4 — AM, IS O ARE?",
+        desc: "Guarda il soggetto all'inizio della frase e scegli am, is oppure are.",
+        questions: [
+          {
+            cue: "Soggetto: I",
+            prompt: "1. I [ ___ ] eating biscuits.",
+            options: ["1) am", "2) is"],
+            correct: 0,
+            hint: "Con I si usa sempre AM."
+          },
+          {
+            cue: "Soggetto: She",
+            prompt: "2. She [ ___ ] having a sandwich.",
+            options: ["1) are", "2) is"],
+            correct: 1,
+            hint: "Con He / She / It si usa IS."
+          },
+          {
+            cue: "Soggetto: They",
+            prompt: "3. They [ ___ ] eating crisps.",
+            options: ["1) is", "2) are"],
+            correct: 1,
+            hint: "Con We / You / They si usa ARE."
+          },
+          {
+            cue: "Soggetto: We",
+            prompt: "4. We [ ___ ] cooking chicken and rice.",
+            options: ["1) are", "2) is"],
+            correct: 0,
+            hint: "Con We / You / They si usa ARE."
+          }
+        ]
+      },
+      {
+        title: "ESERCIZIO 5 — LOOK AND CHOOSE! (Leggi la scheda e scegli)",
+        desc: "Leggi la scheda del personaggio e scegli la frase vera.",
+        questions: [
+          {
+            cue: "Scheda 1: ALEX — bread + peanut butter",
+            prompt: "1. Che cosa sta facendo Alex?",
+            options: [
+              "1) Alex is eating bread and peanut butter.",
+              "2) Alex is eating tuna and rice."
+            ],
+            correct: 0,
+            hint: "La scheda di Alex dice: bread + peanut butter."
+          },
+          {
+            cue: "Scheda 2: MIA — cereal + yoghurt",
+            prompt: "2. Che cosa sta facendo Mia?",
+            options: [
+              "1) Mia is eating chicken and peas.",
+              "2) Mia is eating cereal and yoghurt."
+            ],
+            correct: 1,
+            hint: "La scheda di Mia dice: cereal + yoghurt."
+          },
+          {
+            cue: "Scheda 3: PAUL — aubergines + carrots",
+            prompt: "3. Che cosa sta facendo Paul?",
+            options: [
+              "1) Paul is cooking aubergines and carrots.",
+              "2) Paul is eating biscuits and crisps."
+            ],
+            correct: 0,
+            hint: "La scheda di Paul dice: aubergines + carrots."
+          }
+        ]
+      }
+    ];
+
+    const totalQuestions = exercises.reduce((sum, ex) => sum + ex.questions.length, 0);
+    let answeredState = {};
+
+    const root = document.getElementById("quiz-root");
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+    const finalScore = document.getElementById("final-score");
+    const finalMessage = document.getElementById("final-message");
+
+    function updateScore() {
+      const answeredCount = Object.keys(answeredState).length;
+      const correctCount = Object.values(answeredState).filter(Boolean).length;
+
+      progressText.textContent = `${answeredCount} / ${totalQuestions}`;
+      progressFill.style.width = `${Math.round((answeredCount / totalQuestions) * 100)}%`;
+      finalScore.textContent = `Punteggio: ${correctCount} / ${totalQuestions}`;
+
+      if (answeredCount === totalQuestions) {
+        if (correctCount === totalQuestions) {
+          finalMessage.textContent = "Ottimo lavoro! Tutte le risposte sono corrette, sei pronto per la verifica!";
+        } else if (correctCount >= Math.ceil(totalQuestions * 0.7)) {
+          finalMessage.textContent = "Molto bene! Hai risposto correttamente alla maggior parte delle domande.";
+        } else {
+          finalMessage.textContent = "Buon allenamento! Apri 'Aiuto Regole & Parole' in alto e riprova per migliorare.";
+        }
+      } else {
+        finalMessage.textContent = `Hai completato ${answeredCount} domande su ${totalQuestions}. Continua così!`;
+      }
+    }
+
+    function renderQuiz() {
+      root.innerHTML = "";
+      answeredState = {};
+      updateScore();
+
+      exercises.forEach((ex, exIdx) => {
+        const card = document.createElement("section");
+        card.className = "exercise-card";
+
+        const h2 = document.createElement("h2");
+        h2.className = "exercise-title";
+        h2.textContent = ex.title;
+        card.appendChild(h2);
+
+        const desc = document.createElement("p");
+        desc.className = "exercise-desc";
+        desc.textContent = ex.desc;
+        card.appendChild(desc);
+
+        ex.questions.forEach((q, qIdx) => {
+          const qKey = `${exIdx}-${qIdx}`;
+          const qBox = document.createElement("div");
+          qBox.className = "question-item";
+
+          const cue = document.createElement("div");
+          cue.className = "cue-badge";
+          cue.textContent = q.cue;
+          qBox.appendChild(cue);
+
+          const prompt = document.createElement("p");
+          prompt.className = "question-text";
+          prompt.textContent = q.prompt;
+          qBox.appendChild(prompt);
+
+          const optRow = document.createElement("div");
+          optRow.className = "options-row";
+
+          const feedback = document.createElement("div");
+          feedback.className = "feedback-msg";
+
+          const buttons = [];
+          q.options.forEach((optText, optIdx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "opt-btn";
+            btn.textContent = optText;
+
+            btn.addEventListener("click", () => {
+              if (qKey in answeredState) return;
+              const isRight = optIdx === q.correct;
+              answeredState[qKey] = isRight;
+
+              buttons.forEach((b, bIdx) => {
+                b.disabled = true;
+                if (bIdx === q.correct) {
+                  b.classList.add("correct");
+                } else if (bIdx === optIdx && !isRight) {
+                  b.classList.add("wrong");
+                }
+              });
+
+              if (isRight) {
+                feedback.className = "feedback-msg ok";
+                feedback.textContent = "Esatto! Ottima risposta.";
+              } else {
+                feedback.className = "feedback-msg err";
+                feedback.textContent = `Non proprio. Suggerimento: ${q.hint}`;
+              }
+
+              updateScore();
+            });
+
+            buttons.push(btn);
+            optRow.appendChild(btn);
+          });
+
+          qBox.appendChild(optRow);
+          qBox.appendChild(feedback);
+          card.appendChild(qBox);
+        });
+
+        root.appendChild(card);
+      });
+    }
+
+    document.getElementById("toggle-helper").addEventListener("click", () => {
+      const panel = document.getElementById("helper-panel");
+      panel.classList.toggle("open");
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>
+Analisi in corso…
